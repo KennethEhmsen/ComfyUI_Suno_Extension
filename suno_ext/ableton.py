@@ -14,6 +14,7 @@ import gzip
 import math
 import os
 import re
+import shutil
 import subprocess
 import sys
 import wave
@@ -357,6 +358,22 @@ def _unique_dir(base: Path) -> Path:
         i += 1
 
 
+def _check_space(folder: Path, need: int) -> None:
+    """Fail early, with a useful message, when the drive can't hold the WAVs."""
+    probe = folder
+    while not probe.exists() and probe.parent != probe:
+        probe = probe.parent
+    try:
+        free = shutil.disk_usage(probe).free
+    except OSError:
+        return
+    if free < need + 50 * 1024 * 1024:
+        raise OSError(
+            f"Not enough space for the stems: they need about {need / 1e9:.2f} GB, but the drive of {probe} has "
+            f"{free / 1e9:.2f} GB free. Free some space, set output_folder to a folder on another drive, "
+            "or pick 16-bit.")
+
+
 def _open_file(path: Path) -> str:
     try:
         if sys.platform == "win32":
@@ -447,6 +464,10 @@ class SongForgeSendToAbleton:
                 "title": ("STRING", {"forceInput": True, "tooltip": "Song title, e.g. from Suno Load Audio."}),
                 "key": ("STRING", {"forceInput": True,
                     "tooltip": "Musical key text (e.g. from Suno Analyze or Roformer Key Detect); goes in file names."}),
+                "output_folder": ("STRING", {"default": "",
+                    "tooltip": "Where to make the '<song> Project' folder. Empty = ComfyUI's output/ableton. "
+                               "Use another drive when the output drive is short of space (a long song's "
+                               "6 stems + mix at 24-bit/48 kHz are about 0.7 GB)."}),
                 "ableton_template": ("STRING", {"default": "",
                     "tooltip": "Empty = Live's own DefaultLiveSet.als from your newest Ableton install. "
                                "Or a path to a Live 11/12 .als to start from."}),
@@ -469,7 +490,7 @@ class SongForgeSendToAbleton:
     def run(self, project_name: str, bpm: float, time_signature: str, warp: str, bit_depth: str,
             open_in_ableton: bool, stems: dict | None = None, mix: dict | None = None, audio_1=None,
             audio_2=None, audio_3=None, audio_4=None, audio_names: str = "", title: str | None = None,
-            key: str | None = None, ableton_template: str = ""):
+            key: str | None = None, ableton_template: str = "", output_folder: str = ""):
         parts: list[tuple[str, np.ndarray, int]] = []
         if stems:
             rate = int(stems.get("sample_rate", 44100))
@@ -506,25 +527,21 @@ class SongForgeSendToAbleton:
 
         key_text = _safe((key or "").split("(")[0].strip(), "") if key else ""
         tag = f"{_num(round(bpm, 2))} BPM" + (f" - {key_text}" if key_text else "")
-        project = _unique_dir(_output_root() / f"{song} Project")
+        root = Path(output_folder.strip().strip('"')).expanduser() if output_folder and output_folder.strip() \
+            else _output_root()
+        project = _unique_dir(root / f"{song} Project")
         samples = project / "Samples" / "Imported"
         bits = 16 if bit_depth.startswith("16") else 24
         warp_mode = _WARP_MODE.get(warp) if not warp.startswith("off") else None
 
-        tracks = []
         entries = parts + ([("Original mix", mix_part[0], mix_part[1])] if mix_part else [])
-        for i, (name, data, sr) in enumerate(entries):
-            path = samples / f"{song} - {_safe(name, 'Stem')} - {tag}.wav"
-            write_wav(path, data, sr, bits)
-            st = path.stat()
-            tracks.append({
-                "name": name, "color": 69 if name == "Original mix" else _stem_color(name, i),
-                "muted": name == "Original mix",
-                "warp_mode": warp_mode,
-                "abs_path": path.resolve().as_posix(), "rel_path": path.relative_to(project).as_posix(),
-                "seconds": data.shape[1] / sr, "frames": int(data.shape[1]), "sample_rate": int(sr),
-                "size": st.st_size, "mtime": int(st.st_mtime),
-            })
+        need = sum(d.shape[0] * d.shape[1] * bits // 8 + 1024 for _, d, _ in entries)
+        _check_space(root, need)
+        try:
+            tracks = self._write_stems(entries, samples, project, song, tag, bits, warp_mode)
+        except OSError:
+            shutil.rmtree(project, ignore_errors=True)  # don't leave half a project behind
+            raise
 
         lines = [f"Wrote {len(tracks)} WAV file(s) to {samples}",
                  f"Tempo: {_num(round(bpm, 2))} BPM" + (" (detected)" if detected else "") + f", {time_signature}"]
@@ -545,6 +562,23 @@ class SongForgeSendToAbleton:
         text = "\n".join(lines)
         print("[SongForge] " + text.replace("\n", "\n[SongForge] "))
         return {"ui": {"text": [text]}, "result": (als_path, str(project), float(round(bpm, 2)))}
+
+    @staticmethod
+    def _write_stems(entries, samples: Path, project: Path, song: str, tag: str, bits: int, warp_mode) -> list[dict]:
+        tracks = []
+        for i, (name, data, sr) in enumerate(entries):
+            path = samples / f"{song} - {_safe(name, 'Stem')} - {tag}.wav"
+            write_wav(path, data, sr, bits)
+            st = path.stat()
+            tracks.append({
+                "name": name, "color": 69 if name == "Original mix" else _stem_color(name, i),
+                "muted": name == "Original mix",
+                "warp_mode": warp_mode,
+                "abs_path": path.resolve().as_posix(), "rel_path": path.relative_to(project).as_posix(),
+                "seconds": data.shape[1] / sr, "frames": int(data.shape[1]), "sample_rate": int(sr),
+                "size": st.st_size, "mtime": int(st.st_mtime),
+            })
+        return tracks
 
 
 NODE_CLASS_MAPPINGS = {"SongForgeSendToAbleton": SongForgeSendToAbleton}

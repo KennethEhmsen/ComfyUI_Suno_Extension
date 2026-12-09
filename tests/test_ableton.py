@@ -197,3 +197,24 @@ def test_roformer_check(tmp_path, monkeypatch):
     assert A.roformer_installed() is False
     (tmp_path / "comfyui-roformer").mkdir()
     assert A.roformer_installed() is True
+
+
+def test_output_folder_and_space_check(tmp_path, monkeypatch):
+    res = _run(tmp_path, monkeypatch, bpm=120.0, output_folder=str(tmp_path / "elsewhere"))
+    assert res["result"][1] == str(tmp_path / "elsewhere" / "My Song Project")
+
+    import collections
+    usage = collections.namedtuple("usage", "total used free")
+    monkeypatch.setattr(A.shutil, "disk_usage", lambda p: usage(10**9, 10**9, 1000))
+    with pytest.raises(OSError, match="Not enough space"):
+        _run(tmp_path, monkeypatch, bpm=120.0, output_folder=str(tmp_path / "full"))
+    assert not (tmp_path / "full" / "My Song Project").exists()
+
+
+def test_failed_write_leaves_no_half_project(tmp_path, monkeypatch):
+    def boom(*a, **k):
+        raise OSError(28, "No space left on device")
+    monkeypatch.setattr(A, "write_wav", boom)
+    with pytest.raises(OSError):
+        _run(tmp_path, monkeypatch, bpm=120.0)
+    assert not (tmp_path / "out" / "My Song Project").exists()

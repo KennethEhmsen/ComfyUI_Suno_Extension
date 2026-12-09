@@ -37,6 +37,7 @@ Stems to Ableton Live: saves every stem as a WAV in an Ableton project folder (o
 | `audio_names` | `STRING` | (empty) | Optional. Track names for audio_1..audio_4, comma separated (e.g. 'Vocals, Drums'). |
 | `title` | `STRING` | (connect) | Optional. Song title, e.g. from Suno Load Audio. |
 | `key` | `STRING` | (connect) | Optional. Musical key text (e.g. from Suno Analyze or Roformer Key Detect); goes in file names. |
+| `output_folder` | `STRING` | (empty) | Optional. Where to make the '<song> Project' folder. Empty = ComfyUI's output/ableton. Use another drive when the output drive is short of space (a long song's 6 stems + mix at 24-bit/48 kHz are about 0.7 GB). |
 | `ableton_template` | `STRING` | (empty) | Optional. Empty = Live's own DefaultLiveSet.als from your newest Ableton install. Or a path to a Live 11/12 .als to start from. |
 
 **Outputs**

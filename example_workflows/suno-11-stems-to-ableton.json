@@ -612,6 +612,15 @@
           "link": 9
         },
         {
+          "localized_name": "output_folder",
+          "name": "output_folder",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "output_folder"
+          }
+        },
+        {
           "localized_name": "ableton_template",
           "name": "ableton_template",
           "type": "STRING",
@@ -651,6 +660,7 @@
         "complex (follows tempo changes)",
         "24-bit",
         true,
+        "",
         "",
         "",
         "",
