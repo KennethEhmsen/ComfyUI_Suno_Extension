@@ -9,6 +9,12 @@ sys.path.insert(0, str(ROOT))
 from suno_ext.nodes import NODE_CLASS_MAPPINGS as M  # noqa: E402
 
 
+# Nodes from other packs used in the examples, and the Registry id of their pack.
+# ComfyUI's "missing nodes" dialog and the Manager use cnr_id / aux_id to offer installing the pack.
+ROFORMER = {"cnr_id": "comfyui-roformer", "ver": "1.1.0", "aux_id": "StanShumsky/ComfyUI-Roformer"}
+FOREIGN_PACKS = {"RoformerLoader": ROFORMER, "RoformerSeparate": ROFORMER}
+
+
 class WF:
     def __init__(self):
         self.nodes, self.links = [], []
@@ -36,6 +42,17 @@ class WF:
         self.nodes.append({"id": nid, "type": ntype, "pos": list(pos), "size": list(size), "flags": {},
                            "order": nid - 1, "mode": 0, "inputs": inputs, "outputs": outputs,
                            "properties": {"Node name for S&R": ntype}, "widgets_values": wv})
+        return nid
+
+    def foreign(self, ntype, pos, inputs, outputs, widgets_values, size=(320, 130)):
+        """A node from another pack (not in our NODE_CLASS_MAPPINGS), e.g. ComfyUI-Roformer."""
+        nid = len(self.nodes) + 1
+        self.nodes.append({"id": nid, "type": ntype, "pos": list(pos), "size": list(size), "flags": {},
+                           "order": nid - 1, "mode": 0,
+                           "inputs": [{"localized_name": n, "name": n, "type": t, "link": None} for n, t in inputs],
+                           "outputs": [{"localized_name": n, "name": n, "type": t, "links": None} for n, t in outputs],
+                           "properties": {"Node name for S&R": ntype, **FOREIGN_PACKS.get(ntype, {})},
+                           "widgets_values": list(widgets_values)})
         return nid
 
     def link(self, src, out_name, dst, in_name):
@@ -315,6 +332,31 @@ def mozart_mcp():
     w.dump(ROOT / "examples" / "mozart" / "07-mcp-song.json")
 
 
+def stems_to_ableton():
+    """Suno song -> free local stems (ComfyUI-Roformer pack) -> Ableton Live Set."""
+    w = WF()
+    gen = w.node("SunoGenerateSimple", (0, 0), {
+        "description": "An upbeat synthwave song about driving through a neon city at night"}, (380, 320))
+    a = w.node("SunoLoadAudio", (440, 0), {"format": "wav", "song": 1}, (340, 220))
+    an = w.node("SunoAnalyze", (440, 280), {"song": 1}, (340, 200))
+    lo = w.foreign("RoformerLoader", (840, 0), [], [("model", "ROFORMER_MODEL"), ("stems", "STRING")],
+                   ["sw-6stem", "cuda", "float32"], (320, 130))
+    sep = w.foreign("RoformerSeparate", (840, 190), [("model", "ROFORMER_MODEL"), ("audio", "AUDIO")],
+                    [("stems", "ROFORMER_STEMS"), ("target", "AUDIO"), ("other", "AUDIO"), ("info_json", "STRING")],
+                    [0, False], (320, 150))
+    ab = w.node("SongForgeSendToAbleton", (1220, 0), {}, (380, 480))
+    w.link(gen, "clip_ids", a, "clip_id")
+    w.link(gen, "clip_ids", an, "clip_id")
+    w.link(lo, "model", sep, "model")
+    w.link(a, "audio", sep, "audio")
+    w.link(sep, "stems", ab, "stems")
+    w.link(a, "audio", ab, "mix")
+    w.link(a, "title", ab, "title")
+    w.link(an, "bpm", ab, "bpm")
+    w.link(an, "key", ab, "key")
+    w.dump(ROOT / "examples" / "suno" / "11-stems-to-ableton.json")
+
+
 if __name__ == "__main__":
     simple()
     custom()
@@ -333,4 +375,5 @@ if __name__ == "__main__":
     mozart_upload()
     mozart_loop()
     mozart_mcp()
+    stems_to_ableton()
     print("ok")

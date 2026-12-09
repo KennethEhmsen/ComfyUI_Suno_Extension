@@ -9,6 +9,8 @@ from suno_ext.nodes import NODE_CLASS_MAPPINGS as M
 
 FOLDER = Path(__file__).parent.parent / "example_workflows"
 EXAMPLES = sorted(FOLDER.glob("*.json"))
+# Nodes from other packs that examples may use (their widgets aren't ours to check).
+FOREIGN = {"RoformerLoader", "RoformerSeparate"}
 
 
 def test_examples_found():
@@ -36,6 +38,8 @@ def test_example_matches_nodes(path):
     wf = json.loads(path.read_text(encoding="utf-8"))
     nodes = {n["id"]: n for n in wf["nodes"]}
     for n in wf["nodes"]:
+        if n["type"] in FOREIGN:
+            continue
         assert n["type"] in M, f"{path.name}: unknown node {n['type']}"
         specs = widget_specs(M[n["type"]])
         values = n["widgets_values"]
@@ -52,8 +56,12 @@ def test_example_matches_nodes(path):
             elif typ == "STRING":
                 assert isinstance(v, str)
     for lid, src, si, dst, di, typ in wf["links"]:
-        out_t = M[nodes[src]["type"]].RETURN_TYPES[si]
-        in_name = nodes[dst]["inputs"][di]["name"]
-        spec = {**M[nodes[dst]["type"]].INPUT_TYPES().get("required", {}),
-                **M[nodes[dst]["type"]].INPUT_TYPES().get("optional", {})}
-        assert typ == out_t == spec[in_name][0], f"{path.name} link {lid}"
+        s, d = nodes[src], nodes[dst]
+        out_t = s["outputs"][si]["type"] if s["type"] in FOREIGN else M[s["type"]].RETURN_TYPES[si]
+        in_name = d["inputs"][di]["name"]
+        if d["type"] in FOREIGN:
+            in_t = d["inputs"][di]["type"]
+        else:
+            spec = {**M[d["type"]].INPUT_TYPES().get("required", {}), **M[d["type"]].INPUT_TYPES().get("optional", {})}
+            in_t = spec[in_name][0]
+        assert typ == out_t == in_t, f"{path.name} link {lid}"

@@ -1,0 +1,761 @@
+{
+  "id": "c217d2e0-1a2b-54d8-8256-428204dfe00d",
+  "revision": 0,
+  "last_node_id": 6,
+  "last_link_id": 9,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "SunoGenerateSimple",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        380,
+        320
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "description",
+          "name": "description",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "description"
+          }
+        },
+        {
+          "localized_name": "instrumental",
+          "name": "instrumental",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "instrumental"
+          }
+        },
+        {
+          "localized_name": "run_number",
+          "name": "run_number",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "run_number"
+          }
+        },
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "model"
+          }
+        },
+        {
+          "localized_name": "duration_seconds",
+          "name": "duration_seconds",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "duration_seconds"
+          }
+        },
+        {
+          "localized_name": "title",
+          "name": "title",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "title"
+          }
+        },
+        {
+          "localized_name": "workspace_id",
+          "name": "workspace_id",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "workspace_id"
+          }
+        },
+        {
+          "localized_name": "duration_strict",
+          "name": "duration_strict",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "duration_strict"
+          }
+        },
+        {
+          "localized_name": "duration_guidance",
+          "name": "duration_guidance",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "duration_guidance"
+          }
+        },
+        {
+          "localized_name": "dry_run",
+          "name": "dry_run",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "dry_run"
+          }
+        },
+        {
+          "localized_name": "voice_id",
+          "name": "voice_id",
+          "type": "STRING",
+          "link": null
+        },
+        {
+          "localized_name": "custom_model_id",
+          "name": "custom_model_id",
+          "type": "STRING",
+          "link": null
+        },
+        {
+          "localized_name": "midi_upload_id",
+          "name": "midi_upload_id",
+          "type": "STRING",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "clip_ids",
+          "name": "clip_ids",
+          "type": "STRING",
+          "links": [
+            1,
+            2
+          ]
+        },
+        {
+          "localized_name": "clip_id_1",
+          "name": "clip_id_1",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "clip_id_2",
+          "name": "clip_id_2",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "raw_json",
+          "name": "raw_json",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SunoGenerateSimple"
+      },
+      "widgets_values": [
+        "An upbeat synthwave song about driving through a neon city at night",
+        false,
+        1,
+        "fixed",
+        "",
+        0,
+        "",
+        "",
+        "auto",
+        "auto",
+        false
+      ]
+    },
+    {
+      "id": 2,
+      "type": "SunoLoadAudio",
+      "pos": [
+        440,
+        0
+      ],
+      "size": [
+        340,
+        220
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "clip_id",
+          "name": "clip_id",
+          "type": "STRING",
+          "link": 1
+        },
+        {
+          "localized_name": "format",
+          "name": "format",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "format"
+          }
+        },
+        {
+          "localized_name": "allow_download_credit",
+          "name": "allow_download_credit",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "allow_download_credit"
+          }
+        },
+        {
+          "localized_name": "song",
+          "name": "song",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "song"
+          }
+        },
+        {
+          "localized_name": "save_file",
+          "name": "save_file",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "save_file"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "links": [
+            4,
+            6
+          ]
+        },
+        {
+          "localized_name": "title",
+          "name": "title",
+          "type": "STRING",
+          "links": [
+            7
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SunoLoadAudio"
+      },
+      "widgets_values": [
+        "wav",
+        false,
+        1,
+        true
+      ]
+    },
+    {
+      "id": 3,
+      "type": "SunoAnalyze",
+      "pos": [
+        440,
+        280
+      ],
+      "size": [
+        340,
+        200
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "clip_id",
+          "name": "clip_id",
+          "type": "STRING",
+          "link": 2
+        },
+        {
+          "localized_name": "song",
+          "name": "song",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "song"
+          }
+        },
+        {
+          "localized_name": "max_wait_seconds",
+          "name": "max_wait_seconds",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "max_wait_seconds"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "bpm",
+          "name": "bpm",
+          "type": "FLOAT",
+          "links": [
+            8
+          ]
+        },
+        {
+          "localized_name": "key",
+          "name": "key",
+          "type": "STRING",
+          "links": [
+            9
+          ]
+        },
+        {
+          "localized_name": "time_signature",
+          "name": "time_signature",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "sections",
+          "name": "sections",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "tags",
+          "name": "tags",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "beats_json",
+          "name": "beats_json",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "raw_json",
+          "name": "raw_json",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SunoAnalyze"
+      },
+      "widgets_values": [
+        1,
+        240
+      ]
+    },
+    {
+      "id": 4,
+      "type": "RoformerLoader",
+      "pos": [
+        840,
+        0
+      ],
+      "size": [
+        320,
+        130
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "ROFORMER_MODEL",
+          "links": [
+            3
+          ]
+        },
+        {
+          "localized_name": "stems",
+          "name": "stems",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "RoformerLoader",
+        "cnr_id": "comfyui-roformer",
+        "ver": "1.1.0",
+        "aux_id": "StanShumsky/ComfyUI-Roformer"
+      },
+      "widgets_values": [
+        "sw-6stem",
+        "cuda",
+        "float32"
+      ]
+    },
+    {
+      "id": 5,
+      "type": "RoformerSeparate",
+      "pos": [
+        840,
+        190
+      ],
+      "size": [
+        320,
+        150
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "ROFORMER_MODEL",
+          "link": 3
+        },
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "stems",
+          "name": "stems",
+          "type": "ROFORMER_STEMS",
+          "links": [
+            5
+          ]
+        },
+        {
+          "localized_name": "target",
+          "name": "target",
+          "type": "AUDIO",
+          "links": null
+        },
+        {
+          "localized_name": "other",
+          "name": "other",
+          "type": "AUDIO",
+          "links": null
+        },
+        {
+          "localized_name": "info_json",
+          "name": "info_json",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "RoformerSeparate",
+        "cnr_id": "comfyui-roformer",
+        "ver": "1.1.0",
+        "aux_id": "StanShumsky/ComfyUI-Roformer"
+      },
+      "widgets_values": [
+        0,
+        false
+      ]
+    },
+    {
+      "id": 6,
+      "type": "SongForgeSendToAbleton",
+      "pos": [
+        1220,
+        0
+      ],
+      "size": [
+        380,
+        480
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "project_name",
+          "name": "project_name",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "project_name"
+          }
+        },
+        {
+          "localized_name": "bpm",
+          "name": "bpm",
+          "type": "FLOAT",
+          "link": 8,
+          "widget": {
+            "name": "bpm"
+          }
+        },
+        {
+          "localized_name": "time_signature",
+          "name": "time_signature",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "time_signature"
+          }
+        },
+        {
+          "localized_name": "warp",
+          "name": "warp",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "warp"
+          }
+        },
+        {
+          "localized_name": "bit_depth",
+          "name": "bit_depth",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "bit_depth"
+          }
+        },
+        {
+          "localized_name": "open_in_ableton",
+          "name": "open_in_ableton",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "open_in_ableton"
+          }
+        },
+        {
+          "localized_name": "stems",
+          "name": "stems",
+          "type": "ROFORMER_STEMS",
+          "link": 5,
+          "widget": {
+            "name": "stems"
+          }
+        },
+        {
+          "localized_name": "mix",
+          "name": "mix",
+          "type": "AUDIO",
+          "link": 6,
+          "widget": {
+            "name": "mix"
+          }
+        },
+        {
+          "localized_name": "audio_1",
+          "name": "audio_1",
+          "type": "AUDIO",
+          "link": null,
+          "widget": {
+            "name": "audio_1"
+          }
+        },
+        {
+          "localized_name": "audio_2",
+          "name": "audio_2",
+          "type": "AUDIO",
+          "link": null,
+          "widget": {
+            "name": "audio_2"
+          }
+        },
+        {
+          "localized_name": "audio_3",
+          "name": "audio_3",
+          "type": "AUDIO",
+          "link": null,
+          "widget": {
+            "name": "audio_3"
+          }
+        },
+        {
+          "localized_name": "audio_4",
+          "name": "audio_4",
+          "type": "AUDIO",
+          "link": null,
+          "widget": {
+            "name": "audio_4"
+          }
+        },
+        {
+          "localized_name": "audio_names",
+          "name": "audio_names",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "audio_names"
+          }
+        },
+        {
+          "localized_name": "title",
+          "name": "title",
+          "type": "STRING",
+          "link": 7
+        },
+        {
+          "localized_name": "key",
+          "name": "key",
+          "type": "STRING",
+          "link": 9
+        },
+        {
+          "localized_name": "output_folder",
+          "name": "output_folder",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "output_folder"
+          }
+        },
+        {
+          "localized_name": "ableton_template",
+          "name": "ableton_template",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "ableton_template"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "als_path",
+          "name": "als_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "folder",
+          "name": "folder",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "bpm",
+          "name": "bpm",
+          "type": "FLOAT",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SongForgeSendToAbleton"
+      },
+      "widgets_values": [
+        "SongForge song",
+        0.0,
+        "4/4",
+        "complex (follows tempo changes)",
+        "24-bit",
+        true,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "STRING"
+    ],
+    [
+      2,
+      1,
+      0,
+      3,
+      0,
+      "STRING"
+    ],
+    [
+      3,
+      4,
+      0,
+      5,
+      0,
+      "ROFORMER_MODEL"
+    ],
+    [
+      4,
+      2,
+      0,
+      5,
+      1,
+      "AUDIO"
+    ],
+    [
+      5,
+      5,
+      0,
+      6,
+      6,
+      "ROFORMER_STEMS"
+    ],
+    [
+      6,
+      2,
+      0,
+      6,
+      7,
+      "AUDIO"
+    ],
+    [
+      7,
+      2,
+      1,
+      6,
+      13,
+      "STRING"
+    ],
+    [
+      8,
+      3,
+      0,
+      6,
+      1,
+      "FLOAT"
+    ],
+    [
+      9,
+      3,
+      1,
+      6,
+      14,
+      "STRING"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 1,
+      "offset": [
+        0,
+        0
+      ]
+    }
+  },
+  "version": 0.4
+}

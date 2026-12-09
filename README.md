@@ -60,13 +60,15 @@ Want to see the price first? Turn on `dry_run`. Want new songs instead of the sa
 | Free analysis | Analyze, Lyric Timing, Listen | |
 | Prompt helpers | Genre Recipe, Lyrics Section, Style Builder, Exclude Helper, Prompt Check | (the Suno helpers work for Mozart too) |
 
-Every node, with all its inputs and outputs: [Suno node reference](docs/nodes/suno.md) · [Mozart node reference](docs/nodes/mozart.md).
+**Send to Ableton** saves stems as WAVs and opens them in Ableton Live as a Live Set with one track per stem, lined up at bar 1 with the tempo set. Use it with the free local Roformer splitter so stems cost nothing. See [Stems to Ableton Live](docs/ableton.md).
+
+Every node, with all its inputs and outputs: [Suno node reference](docs/nodes/suno.md) · [Mozart node reference](docs/nodes/mozart.md) · [SongForge nodes](docs/nodes/songforge.md).
 
 ![Genre Recipe and Prompt Check feeding Suno Generate (Custom)](https://raw.githubusercontent.com/KennethEhmsen/songforge-nodes/main/docs/images/suno-02-custom-recipe.png)
 
 ## Example workflows
 
-17 small workflows in [`example_workflows`](example_workflows), also listed in ComfyUI's template browser under **songforge-nodes**: simple and custom songs, extend, stems, your library, upload and cover, analysis, sounds and speech, MIDI, instrument loops and Mozart MCP. Many start with `dry_run` on, so opening them spends nothing. See [Example workflows](docs/examples.md) for what each one does and costs.
+18 small workflows in [`example_workflows`](example_workflows), also listed in ComfyUI's template browser under **songforge-nodes**: simple and custom songs, extend, stems, your library, upload and cover, analysis, sounds and speech, MIDI, instrument loops, Mozart MCP and stems to Ableton Live. Many start with `dry_run` on, so opening them spends nothing. See [Example workflows](docs/examples.md) for what each one does and costs.
 
 ![Suno Stems split into vocals and instrumental](https://raw.githubusercontent.com/KennethEhmsen/songforge-nodes/main/docs/images/suno-05-stems.png)
 

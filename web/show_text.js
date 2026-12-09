@@ -3,7 +3,7 @@
 import { app } from "../../scripts/app.js";
 import { ComfyWidgets } from "../../scripts/widgets.js";
 
-const OURS = /^(Suno|Mozart)/;
+const OURS = /^(Suno|Mozart|SongForge)/;
 
 function showText(node, lines) {
   const text = (Array.isArray(lines) ? lines : [lines]).filter((t) => t != null).join("\n");

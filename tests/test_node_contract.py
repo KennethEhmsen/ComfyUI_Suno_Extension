@@ -8,6 +8,7 @@ import pytest
 from suno_ext.nodes import NODE_CLASS_MAPPINGS as M, NODE_DISPLAY_NAME_MAPPINGS as N
 
 KNOWN = {"STRING", "INT", "FLOAT", "BOOLEAN", "AUDIO", "IMAGE"}
+FOREIGN = {"ROFORMER_STEMS"}  # types from other packs (ComfyUI-Roformer) that our nodes accept
 
 
 @pytest.mark.parametrize("name", sorted(M))
@@ -21,7 +22,7 @@ def test_node_contract(name):
     takes_kw = any(p.kind == p.VAR_KEYWORD for p in params.values())
     for group in ("required", "optional"):
         for inp, (typ, *rest) in spec.get(group, {}).items():
-            assert isinstance(typ, list) or typ in KNOWN, f"{name}.{inp}: {typ}"
+            assert isinstance(typ, list) or typ in KNOWN | FOREIGN, f"{name}.{inp}: {typ}"
             if isinstance(typ, list):
                 default = (rest[0] if rest else {}).get("default", typ[0])
                 assert default in typ, f"{name}.{inp} default {default!r}"
@@ -30,7 +31,7 @@ def test_node_contract(name):
                 assert params[inp].default is not inspect.Parameter.empty, f"{name}.{inp} needs a default"
     assert len(cls.RETURN_TYPES) == len(cls.RETURN_NAMES)
     assert all(t in KNOWN for t in cls.RETURN_TYPES), name
-    assert cls.CATEGORY.startswith(("Suno", "Mozart"))
+    assert cls.CATEGORY.startswith(("Suno", "Mozart", "SongForge"))
 
 
 def test_display_names_are_unique():
