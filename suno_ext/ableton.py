@@ -379,6 +379,41 @@ def _output_root() -> Path:
         return Path.cwd() / "output" / "ableton"
 
 
+def roformer_installed() -> bool:
+    """True when a ComfyUI-Roformer pack folder is among the custom nodes (for the free local stems)."""
+    try:
+        import folder_paths  # type: ignore
+
+        roots = folder_paths.get_folder_paths("custom_nodes")
+    except Exception:
+        return False
+    for root in roots:
+        try:
+            if any("roformer" in p.name.lower() and p.is_dir() and "melband" not in p.name.lower()
+                   for p in Path(root).iterdir()):
+                return True
+        except OSError:
+            continue
+    return False
+
+
+ROFORMER_HINT = ("Send to Ableton gets free local stems from the ComfyUI-Roformer pack, which isn't installed. "
+                 "Install it with ComfyUI Manager (Custom Nodes Manager, search 'ComfyUI-Roformer') or "
+                 "https://registry.comfy.org/nodes/comfyui-roformer and restart ComfyUI.")
+
+
+def _startup_check() -> None:
+    try:
+        import folder_paths  # type: ignore  # noqa: F401
+    except Exception:
+        return  # not inside ComfyUI (tests, the standalone app)
+    if not roformer_installed():
+        print("[SongForge] " + ROFORMER_HINT)
+
+
+_startup_check()
+
+
 # ---------------------------------------------------------------------------------------------- node
 
 class SongForgeSendToAbleton:
@@ -448,7 +483,8 @@ class SongForgeSendToAbleton:
                 parts.append((_pretty(label), to_channels_first(a["waveform"]), int(a["sample_rate"])))
         mix_part = (to_channels_first(mix["waveform"]), int(mix["sample_rate"])) if mix else None
         if not parts and not mix_part:
-            raise ValueError("Connect stems (from Roformer Separate) or at least one audio input.")
+            hint = "" if roformer_installed() else " " + ROFORMER_HINT
+            raise ValueError("Connect stems (from Roformer Separate) or at least one audio input." + hint)
 
         song = _safe((title or "").strip() or project_name)
         bpm = float(bpm or 0)

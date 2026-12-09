@@ -185,3 +185,15 @@ def test_node_without_ableton_still_writes_wavs(tmp_path, monkeypatch):
 def test_node_needs_audio(tmp_path, monkeypatch):
     with pytest.raises(ValueError):
         _run(tmp_path, monkeypatch, stems=None)
+
+
+def test_roformer_check(tmp_path, monkeypatch):
+    import sys
+    import types
+
+    fp = types.SimpleNamespace(get_folder_paths=lambda kind: [str(tmp_path)])
+    monkeypatch.setitem(sys.modules, "folder_paths", fp)
+    (tmp_path / "ComfyUI-MelBandRoFormer").mkdir()  # a different pack: doesn't count
+    assert A.roformer_installed() is False
+    (tmp_path / "comfyui-roformer").mkdir()
+    assert A.roformer_installed() is True

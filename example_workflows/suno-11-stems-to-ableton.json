@@ -390,7 +390,9 @@
       ],
       "properties": {
         "Node name for S&R": "RoformerLoader",
-        "cnr_id": "comfyui-roformer"
+        "cnr_id": "comfyui-roformer",
+        "ver": "1.1.0",
+        "aux_id": "StanShumsky/ComfyUI-Roformer"
       },
       "widgets_values": [
         "sw-6stem",
@@ -456,7 +458,9 @@
       ],
       "properties": {
         "Node name for S&R": "RoformerSeparate",
-        "cnr_id": "comfyui-roformer"
+        "cnr_id": "comfyui-roformer",
+        "ver": "1.1.0",
+        "aux_id": "StanShumsky/ComfyUI-Roformer"
       },
       "widgets_values": [
         0,

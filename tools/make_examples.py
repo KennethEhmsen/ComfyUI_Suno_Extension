@@ -10,7 +10,9 @@ from suno_ext.nodes import NODE_CLASS_MAPPINGS as M  # noqa: E402
 
 
 # Nodes from other packs used in the examples, and the Registry id of their pack.
-FOREIGN_PACKS = {"RoformerLoader": "comfyui-roformer", "RoformerSeparate": "comfyui-roformer"}
+# ComfyUI's "missing nodes" dialog and the Manager use cnr_id / aux_id to offer installing the pack.
+ROFORMER = {"cnr_id": "comfyui-roformer", "ver": "1.1.0", "aux_id": "StanShumsky/ComfyUI-Roformer"}
+FOREIGN_PACKS = {"RoformerLoader": ROFORMER, "RoformerSeparate": ROFORMER}
 
 
 class WF:
@@ -49,7 +51,7 @@ class WF:
                            "order": nid - 1, "mode": 0,
                            "inputs": [{"localized_name": n, "name": n, "type": t, "link": None} for n, t in inputs],
                            "outputs": [{"localized_name": n, "name": n, "type": t, "links": None} for n, t in outputs],
-                           "properties": {"Node name for S&R": ntype, "cnr_id": FOREIGN_PACKS.get(ntype, "")},
+                           "properties": {"Node name for S&R": ntype, **FOREIGN_PACKS.get(ntype, {})},
                            "widgets_values": list(widgets_values)})
         return nid
 

@@ -10,6 +10,8 @@
 It spends no credits. Connect the stems of the free local splitter from the
 [ComfyUI-Roformer](https://registry.comfy.org/nodes/comfyui-roformer) pack (Roformer Separate → `stems`), so no Suno or Mozart stem credits are used. Single stems from Suno Stems / Pick Stem, Mozart stems or any other node go into `audio_1` … `audio_4` (name them in `audio_names`).
 
+**Install ComfyUI-Roformer first** (Manager → Custom Nodes Manager → search *ComfyUI-Roformer*, then restart ComfyUI). Opening the example without it makes ComfyUI list it under *Missing Node Packs* so you can install it from there, and adding Send to Ableton without it shows a reminder.
+
 Example: `suno-11-stems-to-ableton.json` (Suno song → Load Audio → Roformer 6-stem split → Send to Ableton, with BPM and key from the free Suno Analyze).
 
 ## Tempo
