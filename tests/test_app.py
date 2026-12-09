@@ -140,3 +140,36 @@ def test_mozart_key_round_trip(client):
 def test_https_only_audio(client, monkeypatch):
     monkeypatch.setattr(mozart_api, "_download_url", lambda sid, fmt: "http://insecure.example/a.mp3")
     assert client.get("/api/mozart/audio/x").status_code == 400
+
+
+def test_audio_link_comes_from_download_when_clip_has_none(monkeypatch):
+    class NoLink(FakeSuno):
+        def call_tool(self, name, args=None, **_):
+            self.calls.append((name, dict(args or {})))
+            if name == "audio-retrieve":
+                return {"id": args["id"], "status": "complete", "metadata": {"duration": 10}}
+            if name == "audio-download":
+                return {"status": "ok", "url": "https://s3.example/x.mp3", "expires_at": "2099-01-01T00:00:00Z"}
+            return {}
+
+    fake = NoLink()
+    monkeypatch.setattr(suno_api, "shared_client", lambda: fake)
+    suno_api._url_cache.clear()
+    assert suno_api._audio_url("abc") == "https://s3.example/x.mp3"
+    assert suno_api._audio_url("abc") == "https://s3.example/x.mp3"
+    downloads = [c for c in fake.calls if c[0] == "audio-download"]
+    assert downloads == [("audio-download", {"id": "abc", "format": "mp3"})], "cached, and never confirm=True"
+
+
+def test_audio_link_refuses_to_spend_a_download_credit(monkeypatch):
+    class Paid(FakeSuno):
+        def call_tool(self, name, args=None, **_):
+            self.calls.append((name, dict(args or {})))
+            return {"status": "requires_credit"} if name == "audio-download" else {"id": "p", "status": "complete"}
+
+    fake = Paid()
+    monkeypatch.setattr(suno_api, "shared_client", lambda: fake)
+    suno_api._url_cache.clear()
+    with pytest.raises(suno_api.AppError, match="download credit"):
+        suno_api._audio_url("p")
+    assert all(not c[1].get("confirm") for c in fake.calls)

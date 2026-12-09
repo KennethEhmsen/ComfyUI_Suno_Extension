@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import threading
+import time
+from datetime import datetime
 from typing import Any
 
 from fastapi import APIRouter, Request
@@ -117,9 +119,9 @@ def song(clip: dict[str, Any]) -> dict[str, Any]:
         "status": str(clip.get("status") or "").lower(),
         "duration": as_float(clip_field(clip, "duration")),
         "style": clip_field(clip, "tags", "style") or "",
-        "lyrics": first(meta, "prompt", "lyrics") or first(clip, "lyrics", "prompt") or "",
-        "image": first(clip, "image_large_url", "image_url", "cover_image_url"),
-        "has_audio": bool(find_audio_url(clip)),
+        "lyrics": first(meta, "lyrics", "prompt") or first(clip, "lyrics", "prompt") or "",
+        "image": first(clip, "cover_image_url", "image_large_url", "image_url", "cover_image_large_url"),
+        "has_audio": bool(find_audio_url(clip)) or str(clip.get("status") or "").lower() in ("streaming", "complete"),
         "created_at": clip.get("created_at"),
         "is_stem": is_stem_clip(clip),
         "error": clip.get("error"),
@@ -167,20 +169,63 @@ def recipes() -> dict[str, Any]:
     return {"recipes": [{"label": recipe_label(r), **r} for r in load_recipes()]}
 
 
-def _audio_url(cid: str) -> str:
-    try:
-        clip = shared_client().call_tool("audio-retrieve", {"id": cid})
-    except MCPError as exc:
-        raise AppError(str(exc)) from None
-    url = find_audio_url(clip)
+_url_cache: dict[tuple[str, str], tuple[str, float]] = {}
+
+
+def _audio_url(cid: str, fmt: str = "mp3") -> str:
+    """A playable link for a song. Suno's clip replies often carry no audio link, so ask
+    audio-download (free for your own songs' mp3) and keep the signed link until shortly before
+    it expires; the player asks again on every seek. Never spends a download credit."""
+    hit = _url_cache.get((cid, fmt))
+    if hit and hit[1] > time.time():
+        return hit[0]
+    client = shared_client()
+    url = None
+    if fmt == "mp3":
+        try:
+            url = find_audio_url(client.call_tool("audio-retrieve", {"id": cid}))
+        except MCPError as exc:
+            raise AppError(str(exc)) from None
+    expires = time.time() + 600
     if not url:
-        raise AppError("This song has no free mp3 yet. Wait until it has finished, then try again.")
+        try:
+            dl = client.call_tool("audio-download", {"id": cid, "format": fmt})
+            for _ in range(3):
+                if str(dl.get("status", "")).lower() != "processing":
+                    break
+                dl = client.call_tool("audio-download", {"id": cid, "format": fmt})
+        except MCPError as exc:
+            raise AppError(f"Suno wouldn't give a download link: {exc}") from None
+        status = str(dl.get("status", "")).lower()
+        if status == "requires_credit" or dl.get("requires_credit"):
+            raise AppError("Suno wants a download credit for this song, so the app won't load it. "
+                           "Play it on suno.com, or download it there.")
+        if status == "processing":
+            raise AppError("Suno is still preparing this file. Try again in a few seconds.")
+        url = dl.get("url") or find_audio_url(dl)
+        if not url:
+            raise AppError("This song has no audio yet. Wait until it has finished, then try again.")
+        exp = _expiry(dl.get("expires_at"))
+        if exp:
+            expires = exp - 120
+    _url_cache[(cid, fmt)] = (url, expires)
     return url
+
+
+def _expiry(value: Any) -> float | None:
+    try:
+        return datetime.fromisoformat(str(value).replace("Z", "+00:00")).timestamp()
+    except (TypeError, ValueError):
+        return None
 
 
 @router.get("/audio/{cid}")
 def audio(cid: str, request: Request, download: bool = False):
-    return proxy_audio(_audio_url(cid), request, f"suno-{cid[:8]}.mp3" if download else None)
+    try:
+        return proxy_audio(_audio_url(cid), request, f"suno-{cid[:8]}.mp3" if download else None)
+    except AppError:
+        _url_cache.pop((cid, "mp3"), None)  # an expired link: ask once more for a fresh one
+        return proxy_audio(_audio_url(cid), request, f"suno-{cid[:8]}.mp3" if download else None)
 
 
 @router.post("/save/{cid}")

@@ -16,7 +16,10 @@ export function Player() {
     const a = ref.current;
     if (!a || !playing) return;
     a.src = audioUrl(playing);
-    a.play().catch(() => toast("Couldn't play this song yet. Try again in a moment.", "error"));
+    a.play().catch((e: Error) => {
+      // NotSupportedError follows a failed load; onError already explains that one.
+      if (e.name === "NotAllowedError") toast("Click play again to start the song.", "info");
+    });
   }, [playing?.id, playing?.service, playing?.url]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -51,7 +54,18 @@ export function Player() {
         onPause={() => setPaused(true)}
         onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
         onLoadedMetadata={(e) => setDur(e.currentTarget.duration)}
-        onError={() => playing && toast("The audio couldn't load. The song may still be finishing.", "error")}
+        onError={async () => {
+          if (!playing) return;
+          // The audio element hides the reason; ask the server once for its message.
+          let msg = "The audio couldn't load. The song may still be finishing.";
+          try {
+            const r = await fetch(audioUrl(playing), { headers: { Range: "bytes=0-1" } });
+            if (!r.ok) msg = (await r.json()).error || msg;
+          } catch {
+            /* keep the general message */
+          }
+          toast(msg, "error");
+        }}
       />
       {playing ? (
         <>
