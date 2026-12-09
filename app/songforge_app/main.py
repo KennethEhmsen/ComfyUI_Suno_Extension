@@ -69,7 +69,8 @@ if DIST.exists():
         f = (DIST / path).resolve()
         if path and f.is_file() and DIST in f.parents:
             return FileResponse(f)
-        return FileResponse(DIST / "index.html")
+        # Always check for a newer page, so a restart with new code is picked up on reload.
+        return FileResponse(DIST / "index.html", headers={"Cache-Control": "no-cache"})
 else:
     @app.get("/", include_in_schema=False)
     def no_page():
