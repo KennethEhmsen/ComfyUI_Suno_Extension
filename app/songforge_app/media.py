@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import glob
 import re
 from pathlib import Path
 from urllib.parse import urlparse
@@ -56,12 +57,31 @@ def safe_name(text: str) -> str:
     return name or "song"
 
 
-def save_audio(url: str, service: str, title: str, song_id: str, ext: str) -> str:
-    """Download to <output>/<service>/<title>_<id>.<ext> and return the path."""
+def save_tag(song_id: str) -> str:
+    """The short id at the end of a saved file's name."""
+    return safe_name(song_id[:8])
+
+
+def saved_path(service: str, tag: str) -> str | None:
+    """The saved file for this song or stem, if there is one."""
+    if service not in ("suno", "mozart") or not tag or tag != safe_name(tag):
+        return None
+    folder = output_dir() / service
+    if not folder.is_dir():
+        return None
+    for path in sorted(folder.glob(f"*_{glob.escape(tag)}.*")):
+        if path.is_file() and path.stat().st_size > 0:
+            return str(path)
+    return None
+
+
+def save_audio(url: str, service: str, title: str, song_id: str, ext: str, tag: str | None = None) -> str:
+    """Download to <output>/<service>/<title>_<tag>.<ext> and return the path.
+    The tag is the song id's first 8 characters unless given (stems)."""
     _check(url)
     folder = output_dir() / service
     folder.mkdir(parents=True, exist_ok=True)
-    path: Path = folder / f"{safe_name(title)}_{song_id[:8]}.{ext}"
+    path: Path = folder / f"{safe_name(title)}_{tag or save_tag(song_id)}.{ext}"
     try:
         with requests.get(url, stream=True, timeout=(10, 300)) as res:
             if res.status_code != 200:

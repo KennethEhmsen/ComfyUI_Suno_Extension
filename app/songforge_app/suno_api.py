@@ -225,7 +225,7 @@ def _expiry(value: Any) -> float | None:
 
 
 STREAM_URL = "https://api.suno.com/v0/audio/{id}/stream"
-_no_stream: set[str] = set()
+_no_stream: dict[str, str] = {}  # clip id -> why the stream failed
 
 
 @router.get("/audio/{cid}")
@@ -240,13 +240,19 @@ def audio(cid: str, request: Request, download: bool = False):
             return proxy_audio(cached[0], request, name)
         except AppError:
             _url_cache.pop((cid, "mp3"), None)
-    if cid not in _no_stream:
+    stream_error = _no_stream.get(cid)
+    if stream_error is None:
         try:
             return proxy_audio(STREAM_URL.format(id=cid), request, name, auth=oauth.access_token())
         except (AppError, oauth.AuthError) as exc:
+            stream_error = str(exc)
             print(f"[SongForge] Suno stream for {cid} not available ({exc}); trying a download link")
-            _no_stream.add(cid)
-    return proxy_audio(_audio_url(cid), request, name)
+            _no_stream[cid] = stream_error
+    try:
+        return proxy_audio(_audio_url(cid), request, name)
+    except AppError as exc:
+        # Say why the free stream didn't work too, so the cause is visible in the app.
+        raise AppError(f"{exc} (Suno's stream said: {stream_error})") from None
 
 
 @router.post("/save/{cid}")

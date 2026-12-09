@@ -15,7 +15,13 @@ export interface Song {
   error?: string | null;
   /** A direct audio address (stems). */
   url?: string;
+  /** Stems: where to POST to save into the SongForge folder, and the file's short id. */
+  save_url?: string;
+  save_tag?: string;
 }
+
+/** The key /api/saved uses for a song or stem. */
+export const savedKey = (s: Song) => `${s.service}:${s.save_tag || s.id.slice(0, 8).replace(/[<>:"/\\|?*]/g, "_")}`;
 
 export interface Job<R = CreateResult> {
   id: string;

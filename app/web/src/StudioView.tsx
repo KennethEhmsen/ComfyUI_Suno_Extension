@@ -1,11 +1,12 @@
-import { useState } from "react";
-import { Download, GitBranch, Layers, Loader2, Pause, Play, Shuffle, SlidersHorizontal } from "lucide-react";
-import { api, audioUrl, waitJob } from "./api";
+import { useEffect, useState } from "react";
+import { CheckCircle2, Download, GitBranch, HardDriveDownload, Layers, Loader2, Pause, Play, Shuffle, SlidersHorizontal } from "lucide-react";
+import { api, audioUrl, savedKey, waitJob } from "./api";
 import type { CreateResult, Job, Song } from "./api";
 import { Cover, SongCard } from "./SongCard";
 import { useStore, useTake } from "./store";
 import { useCreate } from "./useCreate";
 import { CreateBar, Empty, Field, Num, Segmented, Take, Text, Toggle } from "./ui";
+import { Waveform } from "./Waveform";
 
 function Extend({ song }: { song: Song }) {
   const [lyrics, setLyrics] = useState("");
@@ -86,14 +87,44 @@ function CoverForm({ song }: { song: Song }) {
   );
 }
 
-function StemPlayer({ stem }: { stem: Song }) {
-  const { play, playing } = useStore();
+function StemPlayer({ stem, savedPath, onSaved }: { stem: Song; savedPath?: string | null; onSaved: (path: string) => void }) {
+  const { play, playing, toast } = useStore();
+  const [saving, setSaving] = useState(false);
   const on = playing?.id === stem.id;
+  async function save() {
+    if (!stem.save_url) return;
+    setSaving(true);
+    try {
+      const r = await api.post<{ path: string }>(stem.save_url);
+      onSaved(r.path);
+      toast(`Saved to ${r.path}`, "success");
+    } catch (e) {
+      toast((e as Error).message, "error");
+    } finally {
+      setSaving(false);
+    }
+  }
   return (
     <div className={`stem ${on ? "playing" : ""}`}>
       <button className="play-btn small" onClick={() => play(stem)}>{on ? <Pause size={16} /> : <Play size={16} />}</button>
-      <strong>{stem.title}</strong>
-      <a className="icon-btn" href={audioUrl(stem, "mp3", true)} title="Download"><Download size={16} /></a>
+      <div className="stem-body">
+        <div className="stem-head">
+          <strong>{stem.title}</strong>
+          {savedPath
+            ? <span className="saved-badge yes" title={savedPath}><CheckCircle2 size={14} /> Saved</span>
+            : savedPath === null && <span className="saved-badge" title="Not in your SongForge folder yet">Not saved</span>}
+        </div>
+        <Waveform song={stem} active={on} onSeek={(f) => {
+          if (!on) play(stem);
+          window.dispatchEvent(new CustomEvent("sf-seek", { detail: f }));
+        }} />
+      </div>
+      {!savedPath && stem.save_url && (
+        <button className="icon-btn" onClick={save} disabled={saving} title="Save to your SongForge folder">
+          {saving ? <Loader2 className="spin" size={16} /> : <HardDriveDownload size={16} />}
+        </button>
+      )}
+      <a className="icon-btn" href={audioUrl(stem, "mp3", true)} title="Download in the browser"><Download size={16} /></a>
     </div>
   );
 }
@@ -103,10 +134,25 @@ function Stems({ song }: { song: Song }) {
   const [take, setTake] = useTake(`${song.service}.stems.${song.id}`);
   const [result, setResult] = useState<CreateResult | null>(null);
   const { run, busy } = useCreate(song.service);
-  const stems: Song[] = (result?.stems || []).filter((s) => !s.failed).map((s, i) => song.service === "suno"
-    ? { id: s.id!, service: "suno", status: "complete", title: `${s.part}${s.take ? ` · take ${s.take}` : ""}` }
-    : { id: `${result!.job_id}-${i}`, service: "mozart", status: "complete", title: s.label || "stem",
-        url: `/api/mozart/stems/${result!.job_id}/${encodeURIComponent(s.label || "")}` });
+  const [saved, setSaved] = useState<Record<string, string | null>>({});
+  const fileTitle = (part: string) => encodeURIComponent(`${song.title} - ${part}`);
+  const stems: Song[] = (result?.stems || []).filter((s) => !s.failed).map((s, i) => {
+    if (song.service === "suno") {
+      const part = `${s.part}${s.take ? ` · take ${s.take}` : ""}`;
+      return { id: s.id!, service: "suno", status: "complete", title: part,
+        save_url: `/api/suno/save/${s.id}?title=${fileTitle(part)}` };
+    }
+    const label = s.label || "stem";
+    const base = `/api/mozart/stems/${result!.job_id}/${encodeURIComponent(label)}`;
+    return { id: `${result!.job_id}-${i}`, service: "mozart", status: "complete", title: label, url: base,
+      save_url: `${base}/save?title=${fileTitle(label)}`,
+      save_tag: `${(result!.job_id || "").slice(0, 8)}-${label}`.replace(/[<>:"/\\|?*]/g, "_") };
+  });
+  const keys = stems.map(savedKey).join(",");
+  useEffect(() => {
+    if (!keys) return;
+    api.get<Record<string, string | null>>(`/api/saved?items=${encodeURIComponent(keys)}`).then(setSaved, () => undefined);
+  }, [keys]);
   return (
     <>
       <p className="muted">Split the song into separate parts. Waiting for the split can take a few minutes.</p>
@@ -120,7 +166,10 @@ function Stems({ song }: { song: Song }) {
         note={song.service === "suno" ? (mode === "two" ? "About 10 credits." : "About 50 credits.") : "About 23 credits per minute of song."}
         onClick={async () => setResult(await run({ kind: "stems", label: "Split into stems", take, setTake,
           params: song.service === "suno" ? { clip_id: song.id, mode } : { song_id: song.id, mode } }))} />
-      {stems.length > 0 && <div className="stems">{stems.map((s) => <StemPlayer key={s.id} stem={s} />)}</div>}
+      {stems.length > 0 && <div className="stems">{stems.map((s) => (
+        <StemPlayer key={s.id} stem={s} savedPath={saved[savedKey(s)]}
+          onSaved={(path) => setSaved((m) => ({ ...m, [savedKey(s)]: path }))} />
+      ))}</div>}
     </>
   );
 }

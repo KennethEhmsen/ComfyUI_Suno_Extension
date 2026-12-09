@@ -13,7 +13,7 @@ from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 
 from .core import JOBS, AppError, as_float, ids_of, node_text
-from .media import proxy_audio, save_audio
+from .media import proxy_audio, safe_name, save_audio
 from suno_ext import mozart_client as mc
 from suno_ext import mozart_mcp, oauth
 from suno_ext.mozart import (MozartCover, MozartGenerate, MozartInstrumentLoop, MozartStems, client,
@@ -176,6 +176,19 @@ def stem_audio(job_id: str, label: str, request: Request, download: bool = False
     if not stem or not stem.get("url"):
         raise AppError(f"No '{label}' stem in this job.")
     return proxy_audio(stem["url"], request, f"mozart-{label}.wav" if download else None)
+
+
+def stem_tag(job_id: str, label: str) -> str:
+    return safe_name(f"{job_id[:8]}-{label}")
+
+
+@router.post("/stems/{job_id}/{label}/save")
+def save_stem(job_id: str, label: str, title: str = "") -> dict[str, Any]:
+    job = _call(client().get, f"jobs/{job_id}")
+    stem = find_stem(stem_outputs(job), label)
+    if not stem or not stem.get("url"):
+        raise AppError(f"No '{label}' stem in this job.")
+    return {"path": save_audio(stem["url"], "mozart", title or label, job_id, "wav", tag=stem_tag(job_id, label))}
 
 
 # ------------------------------------------------------------------ create

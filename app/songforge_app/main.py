@@ -15,6 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from . import __version__
 from .core import JOBS, AppError, config_dir, output_dir
 from . import mozart_api, suno_api
+from .media import saved_path
 from suno_ext.mcp_client import MCPError
 from suno_ext.mozart_client import MozartError
 from suno_ext.oauth import AuthError
@@ -32,6 +33,17 @@ app.include_router(mozart_api.router)
 @app.exception_handler(AuthError)
 async def friendly_error(_request: Request, exc: Exception):
     return JSONResponse({"error": str(exc)}, status_code=400)
+
+
+@app.get("/api/saved")
+def saved(items: str = "") -> dict[str, str | None]:
+    """Which songs or stems are already in the SongForge folder. items = service:tag,..."""
+    out: dict[str, str | None] = {}
+    for item in items.split(",")[:200]:
+        service, _, tag = item.partition(":")
+        if tag:
+            out[item] = saved_path(service, tag)
+    return out
 
 
 @app.middleware("http")

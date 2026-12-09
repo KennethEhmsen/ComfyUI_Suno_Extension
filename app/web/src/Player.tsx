@@ -11,10 +11,12 @@ export function Player() {
   const [time, setTime] = useState(0);
   const [dur, setDur] = useState(0);
   const [muted, setMuted] = useState(false);
+  const pendingSeek = useRef<number | null>(null);
 
   useEffect(() => {
     const a = ref.current;
     if (!a || !playing) return;
+    pendingSeek.current = null;
     a.src = audioUrl(playing);
     a.play().catch((e: Error) => {
       // NotSupportedError follows a failed load; onError already explains that one.
@@ -36,10 +38,22 @@ export function Player() {
         toggle();
       }
     };
+    // Waveforms ask to jump to a fraction of the song; wait for the length if it isn't known yet.
+    const seek = (e: Event) => {
+      const f = (e as CustomEvent<number>).detail;
+      const a = ref.current;
+      if (!a) return;
+      if (a.duration && isFinite(a.duration) && !a.src.endsWith("about:blank")) {
+        a.currentTime = f * a.duration;
+        if (a.paused) a.play().catch(() => undefined);
+      } else pendingSeek.current = f;
+    };
     window.addEventListener("sf-toggle", toggle);
+    window.addEventListener("sf-seek", seek);
     window.addEventListener("keydown", key);
     return () => {
       window.removeEventListener("sf-toggle", toggle);
+      window.removeEventListener("sf-seek", seek);
       window.removeEventListener("keydown", key);
     };
   }, []);
@@ -52,8 +66,19 @@ export function Player() {
         muted={muted}
         onPlay={() => setPaused(false)}
         onPause={() => setPaused(true)}
-        onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
-        onLoadedMetadata={(e) => setDur(e.currentTarget.duration)}
+        onTimeUpdate={(e) => {
+          const a = e.currentTarget;
+          setTime(a.currentTime);
+          window.dispatchEvent(new CustomEvent("sf-time", { detail: { time: a.currentTime, duration: a.duration } }));
+        }}
+        onLoadedMetadata={(e) => {
+          const a = e.currentTarget;
+          setDur(a.duration);
+          if (pendingSeek.current !== null && isFinite(a.duration)) {
+            a.currentTime = pendingSeek.current * a.duration;
+            pendingSeek.current = null;
+          }
+        }}
         onError={async () => {
           if (!playing) return;
           // The audio element hides the reason; ask the server once for its message.

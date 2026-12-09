@@ -215,3 +215,30 @@ def test_audio_plays_from_suno_stream_with_sign_in(client, monkeypatch):
     r = client.get("/api/suno/audio/new-song", headers={"Range": "bytes=0-3"})
     assert r.status_code == 206 and r.content == b"ID3\x04"
     assert seen == {"url": "https://api.suno.com/v0/audio/new-song/stream", "auth": "Bearer tok"}
+
+
+def test_audio_error_says_why_the_stream_failed(client, suno, monkeypatch):
+    def stream_fails(url, *a, **k):
+        raise main.AppError("Suno answered HTTP 404.")
+
+    monkeypatch.setattr(suno_api, "proxy_audio", stream_fails)
+    monkeypatch.setattr(suno_api.oauth, "access_token", lambda: "tok")
+    suno_api._url_cache.clear()
+    suno_api._no_stream.clear()
+    r = client.get("/api/suno/audio/new-song")
+    assert r.status_code == 400 and "Suno's stream said: Suno answered HTTP 404." in r.json()["error"]
+
+
+def test_saved_files_are_found(client, monkeypatch, tmp_path):
+    from songforge_app import media
+
+    monkeypatch.setattr(media, "output_dir", lambda: tmp_path)
+    (tmp_path / "suno").mkdir()
+    (tmp_path / "suno" / "Neon - vocals_abcdef12.mp3").write_bytes(b"ID3")
+    (tmp_path / "mozart").mkdir()
+    (tmp_path / "mozart" / "Song - Drums_job12345-Drums.wav").write_bytes(b"RIFF")
+    r = client.get("/api/saved", params={"items": "suno:abcdef12,suno:00000000,mozart:job12345-Drums,x:../y"}).json()
+    assert r["suno:abcdef12"].endswith("Neon - vocals_abcdef12.mp3")
+    assert r["suno:00000000"] is None and r["x:../y"] is None
+    assert r["mozart:job12345-Drums"].endswith(".wav")
+    assert mozart_api.stem_tag("job12345abc", "Drums") == "job12345-Drums"
