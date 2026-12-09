@@ -187,3 +187,31 @@ def test_account_reads_live_usage_shape(client, monkeypatch):
     monkeypatch.setattr(suno_api, "shared_client", lambda: Live())
     acc = client.get("/api/suno/account").json()
     assert (acc["credits"], acc["plan"], acc["download_credits"], acc["name"]) == (12631, "Premier Plan", 18, "Ehm")
+
+
+def test_audio_plays_from_suno_stream_with_sign_in(client, monkeypatch):
+    from songforge_app import media
+
+    seen = {}
+
+    class Up:
+        status_code = 206
+        headers = {"content-type": "audio/mpeg", "content-range": "bytes 0-3/4"}
+
+        def iter_content(self, n):
+            yield b"ID3\x04"
+
+        def close(self):
+            pass
+
+    def get(url, headers=None, **_):
+        seen["url"], seen["auth"] = url, (headers or {}).get("Authorization")
+        return Up()
+
+    monkeypatch.setattr(media.requests, "get", get)
+    monkeypatch.setattr(suno_api.oauth, "access_token", lambda: "tok")
+    suno_api._url_cache.clear()
+    suno_api._no_stream.clear()
+    r = client.get("/api/suno/audio/new-song", headers={"Range": "bytes=0-3"})
+    assert r.status_code == 206 and r.content == b"ID3\x04"
+    assert seen == {"url": "https://api.suno.com/v0/audio/new-song/stream", "auth": "Bearer tok"}

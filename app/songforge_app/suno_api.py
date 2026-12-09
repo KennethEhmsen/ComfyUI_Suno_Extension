@@ -224,13 +224,29 @@ def _expiry(value: Any) -> float | None:
         return None
 
 
+STREAM_URL = "https://api.suno.com/v0/audio/{id}/stream"
+_no_stream: set[str] = set()
+
+
 @router.get("/audio/{cid}")
 def audio(cid: str, request: Request, download: bool = False):
-    try:
-        return proxy_audio(_audio_url(cid), request, f"suno-{cid[:8]}.mp3" if download else None)
-    except AppError:
-        _url_cache.pop((cid, "mp3"), None)  # an expired link: ask once more for a fresh one
-        return proxy_audio(_audio_url(cid), request, f"suno-{cid[:8]}.mp3" if download else None)
+    """Play a song. Order: a free link from the clip or an earlier download; Suno's stream
+    endpoint (with your sign-in, spends nothing); then audio-download, which is free only for
+    songs that were downloaded before and never spends a download credit here."""
+    name = f"suno-{cid[:8]}.mp3" if download else None
+    cached = _url_cache.get((cid, "mp3"))
+    if cached and cached[1] > time.time():
+        try:
+            return proxy_audio(cached[0], request, name)
+        except AppError:
+            _url_cache.pop((cid, "mp3"), None)
+    if cid not in _no_stream:
+        try:
+            return proxy_audio(STREAM_URL.format(id=cid), request, name, auth=oauth.access_token())
+        except (AppError, oauth.AuthError) as exc:
+            print(f"[SongForge] Suno stream for {cid} not available ({exc}); trying a download link")
+            _no_stream.add(cid)
+    return proxy_audio(_audio_url(cid), request, name)
 
 
 @router.post("/save/{cid}")

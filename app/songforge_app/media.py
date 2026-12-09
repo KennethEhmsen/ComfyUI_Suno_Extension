@@ -20,17 +20,20 @@ def _check(url: str) -> None:
         raise AppError("Refusing to load audio from a non-HTTPS address.")
 
 
-def proxy_audio(url: str, request: Request, download_name: str | None = None) -> StreamingResponse:
-    """Pass the file through, with Range support so the player can seek."""
+def proxy_audio(url: str, request: Request, download_name: str | None = None,
+                auth: str | None = None) -> StreamingResponse:
+    """Pass the file through, with Range support so the player can seek. ``auth`` is a bearer
+    token for the first host only (requests drops it on a redirect to another host)."""
     _check(url)
-    headers = {}
+    headers = {"Authorization": f"Bearer {auth}"} if auth else {}
     if request.headers.get("range"):
         headers["Range"] = request.headers["range"]
     try:
         up = requests.get(url, headers=headers, stream=True, timeout=(10, 120))
     except requests.RequestException as exc:
         raise AppError(f"Couldn't load the audio ({type(exc).__name__}).") from None
-    if up.status_code not in (200, 206):
+    ctype = up.headers.get("content-type", "")
+    if up.status_code not in (200, 206) or "json" in ctype or "html" in ctype:
         up.close()
         raise AppError(f"The audio link answered HTTP {up.status_code}. Try again in a moment.")
     out = {k: v for k, v in up.headers.items() if k.lower() in PASS_HEADERS}
