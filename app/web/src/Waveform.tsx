@@ -14,7 +14,8 @@ function loadPeaks(url: string): Promise<number[]> {
       if (!r.ok) {
         let msg = "Couldn't load the audio.";
         try {
-          msg = (await r.json()).error || msg;
+          const j = await r.json();
+          msg = j.code === "requires_credit" ? "Press play to unlock it with a download credit." : j.error || msg;
         } catch {
           /* keep the general message */
         }
@@ -53,6 +54,7 @@ export function Waveform({ song, active, onSeek }: { song: Song; active: boolean
   const [error, setError] = useState("");
   const [progress, setProgress] = useState(0);
 
+  const [tries, setTries] = useState(0);
   useEffect(() => {
     let live = true;
     setPeaks(null);
@@ -61,7 +63,19 @@ export function Waveform({ song, active, onSeek }: { song: Song; active: boolean
     return () => {
       live = false;
     };
-  }, [url]);
+  }, [url, tries]);
+
+  useEffect(() => {
+    // After a song is unlocked, draw it again.
+    const on = (e: Event) => {
+      if ((e as CustomEvent<string>).detail === song.id) {
+        peaksCache.delete(url);
+        setTries((n) => n + 1);
+      }
+    };
+    window.addEventListener("sf-unlocked", on);
+    return () => window.removeEventListener("sf-unlocked", on);
+  }, [song.id, url]);
 
   useEffect(() => {
     if (!active) {

@@ -146,14 +146,21 @@ def library(source: str = "my", query: str = "", limit: int = 24, liked: bool = 
         tool = "library-list"
     if liked and tool != "library-liked":
         args["liked"] = True
-    try:
-        res = shared_client().call_tool(tool, args)
-    except MCPError as exc:
-        raise AppError(str(exc)) from None
-    songs = [song(c) for c in library_items(res)]
-    if not include_stems:
-        songs = [s for s in songs if not s["is_stem"]]
-    return {"songs": songs}
+    # Stems are listed as songs of their own, so a page can be all stems: read on until
+    # there are enough songs (a few pages at most).
+    songs: list[dict[str, Any]] = []
+    for _ in range(4):
+        try:
+            res = shared_client().call_tool(tool, args)
+        except MCPError as exc:
+            raise AppError(str(exc)) from None
+        page = [song(c) for c in library_items(res)]
+        songs += page if include_stems else [s for s in page if not s["is_stem"]]
+        cursor = res.get("next_cursor") if isinstance(res, dict) else None
+        if len(songs) >= limit or not cursor or not page:
+            break
+        args["cursor"] = cursor
+    return {"songs": songs[:limit]}
 
 
 @router.get("/songs")
@@ -177,10 +184,11 @@ def recipes() -> dict[str, Any]:
 _url_cache: dict[tuple[str, str], tuple[str, float]] = {}
 
 
-def _audio_url(cid: str, fmt: str = "mp3") -> str:
-    """A playable link for a song. Suno's clip replies often carry no audio link, so ask
-    audio-download (free for your own songs' mp3) and keep the signed link until shortly before
-    it expires; the player asks again on every seek. Never spends a download credit."""
+def _audio_url(cid: str, fmt: str = "mp3", spend_credit: bool = False) -> str:
+    """A playable link for a song. Suno's clip replies carry no audio link for suno.com songs,
+    so ask audio-download and keep the signed link until shortly before it expires. That is
+    free for songs downloaded before; a new song needs one download credit, which is spent
+    only with ``spend_credit`` (the page asks you first)."""
     hit = _url_cache.get((cid, fmt))
     if hit and hit[1] > time.time():
         return hit[0]
@@ -194,17 +202,20 @@ def _audio_url(cid: str, fmt: str = "mp3") -> str:
     expires = time.time() + 600
     if not url:
         try:
-            dl = client.call_tool("audio-download", {"id": cid, "format": fmt})
+            dl_args: dict[str, Any] = {"id": cid, "format": fmt}
+            if spend_credit:
+                dl_args["confirm"] = True
+            dl = client.call_tool("audio-download", dl_args)
             for _ in range(3):
                 if str(dl.get("status", "")).lower() != "processing":
                     break
-                dl = client.call_tool("audio-download", {"id": cid, "format": fmt})
+                dl = client.call_tool("audio-download", dl_args)
         except MCPError as exc:
             raise AppError(f"Suno wouldn't give a download link: {exc}") from None
         status = str(dl.get("status", "")).lower()
         if status == "requires_credit" or dl.get("requires_credit"):
-            raise AppError("Suno wants a download credit for this song, so the app won't load it. "
-                           "Play it on suno.com, or download it there.")
+            raise AppError("Suno only lets the app play a new song after it has been downloaded once, "
+                           "which uses one download credit.", code="requires_credit")
         if status == "processing":
             raise AppError("Suno is still preparing this file. Try again in a few seconds.")
         url = dl.get("url") or find_audio_url(dl)
@@ -224,15 +235,10 @@ def _expiry(value: Any) -> float | None:
         return None
 
 
-STREAM_URL = "https://api.suno.com/v0/audio/{id}/stream"
-_no_stream: dict[str, str] = {}  # clip id -> why the stream failed
-
-
 @router.get("/audio/{cid}")
 def audio(cid: str, request: Request, download: bool = False):
-    """Play a song. Order: a free link from the clip or an earlier download; Suno's stream
-    endpoint (with your sign-in, spends nothing); then audio-download, which is free only for
-    songs that were downloaded before and never spends a download credit here."""
+    """Play a song through a download link. Suno's /v0 stream endpoint is for API-key songs
+    and refuses suno.com sign-ins (403), so it isn't used."""
     name = f"suno-{cid[:8]}.mp3" if download else None
     cached = _url_cache.get((cid, "mp3"))
     if cached and cached[1] > time.time():
@@ -240,19 +246,14 @@ def audio(cid: str, request: Request, download: bool = False):
             return proxy_audio(cached[0], request, name)
         except AppError:
             _url_cache.pop((cid, "mp3"), None)
-    stream_error = _no_stream.get(cid)
-    if stream_error is None:
-        try:
-            return proxy_audio(STREAM_URL.format(id=cid), request, name, auth=oauth.access_token())
-        except (AppError, oauth.AuthError) as exc:
-            stream_error = str(exc)
-            print(f"[SongForge] Suno stream for {cid} not available ({exc}); trying a download link")
-            _no_stream[cid] = stream_error
-    try:
-        return proxy_audio(_audio_url(cid), request, name)
-    except AppError as exc:
-        # Say why the free stream didn't work too, so the cause is visible in the app.
-        raise AppError(f"{exc} (Suno's stream said: {stream_error})") from None
+    return proxy_audio(_audio_url(cid), request, name)
+
+
+@router.post("/unlock/{cid}")
+def unlock(cid: str) -> dict[str, Any]:
+    """Spend one download credit so a new song can be played and saved (you confirm first)."""
+    _audio_url(cid, "mp3", spend_credit=True)
+    return {"ok": True}
 
 
 @router.post("/save/{cid}")

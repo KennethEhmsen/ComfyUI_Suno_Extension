@@ -189,44 +189,40 @@ def test_account_reads_live_usage_shape(client, monkeypatch):
     assert (acc["credits"], acc["plan"], acc["download_credits"], acc["name"]) == (12631, "Premier Plan", 18, "Ehm")
 
 
-def test_audio_plays_from_suno_stream_with_sign_in(client, monkeypatch):
-    from songforge_app import media
+def test_new_song_needs_a_confirmed_unlock(client, monkeypatch):
+    class Paid(FakeSuno):
+        def call_tool(self, name, args=None, **_):
+            self.calls.append((name, dict(args or {})))
+            if name == "audio-download":
+                if args.get("confirm"):
+                    return {"status": "ok", "url": "https://s3.example/new.mp3"}
+                return {"status": "requires_credit"}
+            return {"id": args["id"], "status": "complete"}
 
-    seen = {}
-
-    class Up:
-        status_code = 206
-        headers = {"content-type": "audio/mpeg", "content-range": "bytes 0-3/4"}
-
-        def iter_content(self, n):
-            yield b"ID3\x04"
-
-        def close(self):
-            pass
-
-    def get(url, headers=None, **_):
-        seen["url"], seen["auth"] = url, (headers or {}).get("Authorization")
-        return Up()
-
-    monkeypatch.setattr(media.requests, "get", get)
-    monkeypatch.setattr(suno_api.oauth, "access_token", lambda: "tok")
+    fake = Paid()
+    monkeypatch.setattr(suno_api, "shared_client", lambda: fake)
     suno_api._url_cache.clear()
-    suno_api._no_stream.clear()
-    r = client.get("/api/suno/audio/new-song", headers={"Range": "bytes=0-3"})
-    assert r.status_code == 206 and r.content == b"ID3\x04"
-    assert seen == {"url": "https://api.suno.com/v0/audio/new-song/stream", "auth": "Bearer tok"}
-
-
-def test_audio_error_says_why_the_stream_failed(client, suno, monkeypatch):
-    def stream_fails(url, *a, **k):
-        raise main.AppError("Suno answered HTTP 404.")
-
-    monkeypatch.setattr(suno_api, "proxy_audio", stream_fails)
-    monkeypatch.setattr(suno_api.oauth, "access_token", lambda: "tok")
-    suno_api._url_cache.clear()
-    suno_api._no_stream.clear()
     r = client.get("/api/suno/audio/new-song")
-    assert r.status_code == 400 and "Suno's stream said: Suno answered HTTP 404." in r.json()["error"]
+    assert r.status_code == 400 and r.json()["code"] == "requires_credit"
+    assert not any(c[1].get("confirm") for c in fake.calls), "playing never spends a credit"
+    assert client.post("/api/suno/unlock/new-song").json() == {"ok": True}
+    assert ("audio-download", {"id": "new-song", "format": "mp3", "confirm": True}) in fake.calls
+    assert suno_api._audio_url("new-song") == "https://s3.example/new.mp3"
+
+
+def test_library_reads_past_pages_of_stems(client, monkeypatch):
+    class Paged(FakeSuno):
+        def call_tool(self, name, args=None, **_):
+            self.calls.append((name, dict(args or {})))
+            if not args.get("cursor"):
+                return {"items": [{"id": f"st{i}", "title": f"Song - {p}", "status": "complete"} for i, p in enumerate(["Brass", "FX", "Synth"])]
+                        + [{"id": "x", "title": "Song - Vocals", "status": "complete"}], "next_cursor": "c2"}
+            return {"items": [{"id": "real", "title": "Real song", "status": "complete"}]}
+
+    fake = Paged()
+    monkeypatch.setattr(suno_api, "shared_client", lambda: fake)
+    songs = client.get("/api/suno/library", params={"limit": 3}).json()["songs"]
+    assert "real" in [s["id"] for s in songs] and "x" not in [s["id"] for s in songs]
 
 
 def test_saved_files_are_found(client, monkeypatch, tmp_path):

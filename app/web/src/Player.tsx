@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Download, Pause, Play, Volume2, VolumeX } from "lucide-react";
-import { audioUrl, fmtTime } from "./api";
+import { api, audioUrl, fmtTime } from "./api";
 import { useStore } from "./store";
 import { Cover } from "./SongCard";
 
 export function Player() {
-  const { playing, toast } = useStore();
+  const { playing, toast, ask } = useStore();
   const ref = useRef<HTMLAudioElement>(null);
   const [paused, setPaused] = useState(true);
   const [time, setTime] = useState(0);
@@ -83,11 +83,43 @@ export function Player() {
           if (!playing) return;
           // The audio element hides the reason; ask the server once for its message.
           let msg = "The audio couldn't load. The song may still be finishing.";
+          let code = "";
           try {
             const r = await fetch(audioUrl(playing), { headers: { Range: "bytes=0-1" } });
-            if (!r.ok) msg = (await r.json()).error || msg;
+            if (!r.ok) ({ error: msg = msg, code = "" } = await r.json());
           } catch {
             /* keep the general message */
+          }
+          if (code === "requires_credit" && playing.service === "suno") {
+            const song = playing;
+            let left = "";
+            try {
+              const acc = await api.get<{ download_credits?: number | null }>("/api/suno/account");
+              if (acc.download_credits != null) left = ` You have ${acc.download_credits} left.`;
+            } catch {
+              /* the count is only a help */
+            }
+            const ok = await ask(
+              "Use a download credit?",
+              `Suno only lets apps play a new song after it has been downloaded once. That uses 1 Suno download credit.${left} After that, "${song.title}" plays and saves for free. You can also play it on suno.com without a credit.`,
+              "Use 1 download credit",
+            );
+            if (!ok) {
+              toast("Not unlocked. The song is still on suno.com.", "info");
+              return;
+            }
+            try {
+              await api.post(`/api/suno/unlock/${song.id}`);
+              window.dispatchEvent(new CustomEvent("sf-unlocked", { detail: song.id }));
+              const a = ref.current;
+              if (a) {
+                a.src = audioUrl(song) + (audioUrl(song).includes("?") ? "&" : "?") + "t=" + Date.now();
+                a.play().catch(() => undefined);
+              }
+            } catch (e) {
+              toast((e as Error).message, "error");
+            }
+            return;
           }
           toast(msg, "error");
         }}

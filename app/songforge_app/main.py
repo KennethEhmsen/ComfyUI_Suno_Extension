@@ -32,7 +32,10 @@ app.include_router(mozart_api.router)
 @app.exception_handler(MozartError)
 @app.exception_handler(AuthError)
 async def friendly_error(_request: Request, exc: Exception):
-    return JSONResponse({"error": str(exc)}, status_code=400)
+    body = {"error": str(exc)}
+    if getattr(exc, "code", None) and isinstance(exc, AppError):
+        body["code"] = exc.code
+    return JSONResponse(body, status_code=400)
 
 
 @app.get("/api/saved")

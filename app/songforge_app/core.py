@@ -38,7 +38,12 @@ os.environ.setdefault("SUNO_EXT_CONFIG_DIR", str(config_dir()))
 
 
 class AppError(RuntimeError):
-    """An error whose message is safe and useful to show in the app."""
+    """An error whose message is safe and useful to show in the app. ``code`` lets the page
+    offer a next step (for example ``requires_credit``)."""
+
+    def __init__(self, message: str, code: str | None = None):
+        super().__init__(message)
+        self.code = code
 
 
 # ------------------------------------------------------------------ jobs
