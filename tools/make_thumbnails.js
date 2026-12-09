@@ -21,7 +21,7 @@ const path = require('path');
     await page.evaluate(async (d) => { await window.app.loadGraphData(d); }, data);
     await page.waitForTimeout(800);
     await page.mouse.click(600, 990);
-    await page.keyboard.press('.'); // fit the whole graph in view
+    await page.keyboard.press('.'); await page.waitForTimeout(300); await page.evaluate(async () => { try { await window.app.extensionManager.command.execute('Comfy.Canvas.FitView'); } catch (e) {} });
     await page.waitForTimeout(800);
     const out = path.join(dir, file.replace(/\.json$/, '.jpg'));
     await page.screenshot({ path: out, type: 'jpeg', quality: 80, clip: { x: 70, y: 110, width: 1200, height: 840 } });

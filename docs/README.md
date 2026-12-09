@@ -15,6 +15,7 @@ SongForge is a ComfyUI node pack for AI music. It has two backends today, **Suno
 - [Writing prompts with the helper nodes](prompt-helpers.md): recipes, lyrics sections, style builder, exclude helper and prompt check.
 - [Troubleshooting](troubleshooting.md): sign-in, restarts, Windows quirks and error messages.
 - [FAQ](faq.md)
+- [Stems to Ableton Live](ableton.md)
 - [Privacy and stored files](privacy.md)
 
 ## Node reference
@@ -23,6 +24,7 @@ Generated from the node code, so the inputs, defaults and tooltips match what yo
 
 - [Suno nodes](nodes/suno.md) (31 nodes)
 - [Mozart nodes](nodes/mozart.md) (22 nodes)
+- [SongForge nodes](nodes/songforge.md): Send to Ableton
 
 ## Project
 

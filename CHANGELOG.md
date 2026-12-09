@@ -2,6 +2,11 @@
 
 All notable changes to SongForge. Versions follow `version` in `pyproject.toml`.
 
+## Unreleased
+
+- **Send to Ableton** node (SongForge → DAW): saves stems as WAVs in an Ableton project folder and writes a Live Set with one track per stem at bar 1, tempo set (detected when `bpm` is 0), the full mix as a muted reference track, and opens it in Live. Takes the stems of the ComfyUI-Roformer splitter directly, so stems cost no credits. Built from your own Live 11/12 default set.
+- Example `suno-11-stems-to-ableton.json`.
+
 ## 0.4.1
 
 - Pack icon and banner for the Comfy Registry and the README.

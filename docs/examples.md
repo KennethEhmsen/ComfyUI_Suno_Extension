@@ -31,6 +31,7 @@ Sign in first (**Extensions → Suno → Suno: Sign in**).
 | `suno-08-analyze.json` | Library, then **Analyze** (BPM, key, beats, sections), **Lyric Timing** (SRT and LRC) and **Listen** (ask a question about the song). | free |
 | `suno-09-sounds-speech.json` | **Sounds** makes a drum loop and **Speech** a radio intro. Both start with `dry_run` on. | free until you turn dry run off |
 | `suno-10-midi-song.json` | **MIDI Upload** sends `input/my-melody.mid`, then Generate (Simple) plays that score. Starts with `dry_run` on. | free until you turn dry run off, then about 10 |
+| `suno-11-stems-to-ableton.json` | Generate (Simple) → Load Audio (wav) → **Roformer Separate** (free local 6-stem split, needs the ComfyUI-Roformer pack) → **Send to Ableton**, with BPM and key from the free Analyze. Opens a Live Set with one track per stem. | like Generate (Simple); the stems are free |
 
 Files you provide yourself: put `my-demo.mp3` (example 07) and `my-melody.mid` (example 10) in `ComfyUI/input/`, or change `file_path` to your own file.
 
