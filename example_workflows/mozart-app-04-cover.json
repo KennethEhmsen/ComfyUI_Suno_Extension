@@ -1,0 +1,630 @@
+{
+  "id": "a1b4229d-60e7-5e65-99e1-ecb7e4297595",
+  "revision": 0,
+  "last_node_id": 5,
+  "last_link_id": 5,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "MozartApiKey",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        340,
+        160
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "action",
+          "name": "action",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "action"
+          }
+        },
+        {
+          "localized_name": "api_key",
+          "name": "api_key",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "api_key"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "has_key",
+          "name": "has_key",
+          "type": "BOOLEAN",
+          "links": [
+            1,
+            3
+          ]
+        },
+        {
+          "localized_name": "status",
+          "name": "status",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MozartApiKey"
+      },
+      "widgets_values": [
+        "save pasted key",
+        ""
+      ]
+    },
+    {
+      "id": 2,
+      "type": "MozartLibrary",
+      "pos": [
+        0,
+        220
+      ],
+      "size": [
+        380,
+        300
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "pick",
+          "name": "pick",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "pick"
+          }
+        },
+        {
+          "localized_name": "count",
+          "name": "count",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "count"
+          }
+        },
+        {
+          "localized_name": "source",
+          "name": "source",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "source"
+          }
+        },
+        {
+          "localized_name": "refresh",
+          "name": "refresh",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "refresh"
+          }
+        },
+        {
+          "localized_name": "project_id",
+          "name": "project_id",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "project_id"
+          }
+        },
+        {
+          "localized_name": "has_key",
+          "name": "has_key",
+          "type": "BOOLEAN",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "song_id",
+          "name": "song_id",
+          "type": "STRING",
+          "links": [
+            2
+          ]
+        },
+        {
+          "localized_name": "song_ids",
+          "name": "song_ids",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "listing",
+          "name": "listing",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MozartLibrary"
+      },
+      "widgets_values": [
+        1,
+        20,
+        "any",
+        0,
+        ""
+      ]
+    },
+    {
+      "id": 3,
+      "type": "MozartCover",
+      "pos": [
+        440,
+        0
+      ],
+      "size": [
+        400,
+        460
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "song_id",
+          "name": "song_id",
+          "type": "STRING",
+          "link": 2
+        },
+        {
+          "localized_name": "song",
+          "name": "song",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "song"
+          }
+        },
+        {
+          "localized_name": "prompt",
+          "name": "prompt",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "prompt"
+          }
+        },
+        {
+          "localized_name": "run_number",
+          "name": "run_number",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "run_number"
+          }
+        },
+        {
+          "localized_name": "lyrics",
+          "name": "lyrics",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "lyrics"
+          }
+        },
+        {
+          "localized_name": "instrumental",
+          "name": "instrumental",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "instrumental"
+          }
+        },
+        {
+          "localized_name": "title",
+          "name": "title",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "title"
+          }
+        },
+        {
+          "localized_name": "prompt_strength",
+          "name": "prompt_strength",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "prompt_strength"
+          }
+        },
+        {
+          "localized_name": "creative_variation",
+          "name": "creative_variation",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "creative_variation"
+          }
+        },
+        {
+          "localized_name": "dry_run",
+          "name": "dry_run",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "dry_run"
+          }
+        },
+        {
+          "localized_name": "has_key",
+          "name": "has_key",
+          "type": "BOOLEAN",
+          "link": 3
+        },
+        {
+          "localized_name": "max_credits",
+          "name": "max_credits",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "max_credits"
+          }
+        },
+        {
+          "localized_name": "project_id",
+          "name": "project_id",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "project_id"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "song_ids",
+          "name": "song_ids",
+          "type": "STRING",
+          "links": [
+            4,
+            5
+          ]
+        },
+        {
+          "localized_name": "song_id_1",
+          "name": "song_id_1",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "song_id_2",
+          "name": "song_id_2",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "job_id",
+          "name": "job_id",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "raw_json",
+          "name": "raw_json",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MozartCover"
+      },
+      "widgets_values": [
+        1,
+        "Lo-fi hip hop, dusty drums, warm Rhodes",
+        1,
+        "fixed",
+        "",
+        false,
+        "",
+        -1.0,
+        -1.0,
+        true,
+        50,
+        ""
+      ]
+    },
+    {
+      "id": 4,
+      "type": "MozartLoadAudio",
+      "pos": [
+        900,
+        0
+      ],
+      "size": [
+        340,
+        220
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "song_id",
+          "name": "song_id",
+          "type": "STRING",
+          "link": 4
+        },
+        {
+          "localized_name": "format",
+          "name": "format",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "format"
+          }
+        },
+        {
+          "localized_name": "song",
+          "name": "song",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "song"
+          }
+        },
+        {
+          "localized_name": "save_file",
+          "name": "save_file",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "save_file"
+          }
+        },
+        {
+          "localized_name": "max_wait_seconds",
+          "name": "max_wait_seconds",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "max_wait_seconds"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "links": null
+        },
+        {
+          "localized_name": "title",
+          "name": "title",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MozartLoadAudio"
+      },
+      "widgets_values": [
+        "mp3",
+        1,
+        true,
+        600
+      ]
+    },
+    {
+      "id": 5,
+      "type": "MozartLoadAudio",
+      "pos": [
+        900,
+        280
+      ],
+      "size": [
+        340,
+        220
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "song_id",
+          "name": "song_id",
+          "type": "STRING",
+          "link": 5
+        },
+        {
+          "localized_name": "format",
+          "name": "format",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "format"
+          }
+        },
+        {
+          "localized_name": "song",
+          "name": "song",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "song"
+          }
+        },
+        {
+          "localized_name": "save_file",
+          "name": "save_file",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "save_file"
+          }
+        },
+        {
+          "localized_name": "max_wait_seconds",
+          "name": "max_wait_seconds",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "max_wait_seconds"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "links": null
+        },
+        {
+          "localized_name": "title",
+          "name": "title",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MozartLoadAudio"
+      },
+      "widgets_values": [
+        "mp3",
+        2,
+        true,
+        600
+      ]
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      5,
+      "BOOLEAN"
+    ],
+    [
+      2,
+      2,
+      0,
+      3,
+      0,
+      "STRING"
+    ],
+    [
+      3,
+      1,
+      0,
+      3,
+      10,
+      "BOOLEAN"
+    ],
+    [
+      4,
+      3,
+      0,
+      4,
+      0,
+      "STRING"
+    ],
+    [
+      5,
+      3,
+      0,
+      5,
+      0,
+      "STRING"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 1,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    "linearMode": true,
+    "linearData": {
+      "inputs": [
+        [
+          2,
+          "pick",
+          {
+            "description": "Which song in the list (1 = newest). The list shows below."
+          }
+        ],
+        [
+          2,
+          "source"
+        ],
+        [
+          3,
+          "prompt",
+          {
+            "description": "The cover's new style."
+          }
+        ],
+        [
+          3,
+          "lyrics",
+          {
+            "description": "Optional new lyrics."
+          }
+        ],
+        [
+          3,
+          "instrumental"
+        ],
+        [
+          3,
+          "title"
+        ],
+        [
+          3,
+          "run_number",
+          {
+            "description": "Same number = same songs again for free. Change it for new songs."
+          }
+        ],
+        [
+          3,
+          "max_credits",
+          {
+            "description": "Refuse anything that costs more than this. 0 = no limit."
+          }
+        ],
+        [
+          3,
+          "dry_run",
+          {
+            "description": "On: only shows the price, nothing is created. Turn off to really create (spends credits)."
+          }
+        ]
+      ],
+      "outputs": [
+        2,
+        3,
+        4,
+        5
+      ]
+    }
+  },
+  "version": 0.4
+}

@@ -11,6 +11,7 @@ SongForge is a ComfyUI node pack for AI music. It has two backends today, **Suno
 
 ## Guides
 
+- [Apps (App Mode)](apps.md): ready forms with a Run button
 - [Example workflows](examples.md): what each of the 17 example workflows does, what it costs, and how to open it.
 - [Writing prompts with the helper nodes](prompt-helpers.md): recipes, lyrics sections, style builder, exclude helper and prompt check.
 - [Troubleshooting](troubleshooting.md): sign-in, restarts, Windows quirks and error messages.

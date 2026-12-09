@@ -4,3 +4,8 @@ __pycache__/
 # Local credentials must never be committed
 credentials.json
 .suno/
+
+# SongForge app
+app/.venv/
+app/web/node_modules/
+app/web/*.tsbuildinfo

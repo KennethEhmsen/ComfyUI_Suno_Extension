@@ -1,0 +1,404 @@
+{
+  "id": "dd4d3fe1-a503-51b8-9357-a3e7a3a8aa6e",
+  "revision": 0,
+  "last_node_id": 3,
+  "last_link_id": 2,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "SunoLibrary",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        380,
+        360
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "source",
+          "name": "source",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "source"
+          }
+        },
+        {
+          "localized_name": "query",
+          "name": "query",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "query"
+          }
+        },
+        {
+          "localized_name": "limit",
+          "name": "limit",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "limit"
+          }
+        },
+        {
+          "localized_name": "pick",
+          "name": "pick",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "pick"
+          }
+        },
+        {
+          "localized_name": "origin",
+          "name": "origin",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "origin"
+          }
+        },
+        {
+          "localized_name": "visibility",
+          "name": "visibility",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "visibility"
+          }
+        },
+        {
+          "localized_name": "only_liked",
+          "name": "only_liked",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "only_liked"
+          }
+        },
+        {
+          "localized_name": "workspace_id",
+          "name": "workspace_id",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "workspace_id"
+          }
+        },
+        {
+          "localized_name": "refresh",
+          "name": "refresh",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "refresh"
+          }
+        },
+        {
+          "localized_name": "skip_stems",
+          "name": "skip_stems",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "skip_stems"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "clip_id",
+          "name": "clip_id",
+          "type": "STRING",
+          "links": [
+            1,
+            2
+          ]
+        },
+        {
+          "localized_name": "clip_ids",
+          "name": "clip_ids",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "list",
+          "name": "list",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "raw_json",
+          "name": "raw_json",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SunoLibrary"
+      },
+      "widgets_values": [
+        "my songs",
+        "",
+        10,
+        1,
+        "any",
+        "any",
+        false,
+        "",
+        0,
+        true
+      ]
+    },
+    {
+      "id": 2,
+      "type": "SunoSongInfo",
+      "pos": [
+        440,
+        0
+      ],
+      "size": [
+        340,
+        200
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "clip_id",
+          "name": "clip_id",
+          "type": "STRING",
+          "link": 1
+        },
+        {
+          "localized_name": "song",
+          "name": "song",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "song"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "clip_id",
+          "name": "clip_id",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "title",
+          "name": "title",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "lyrics",
+          "name": "lyrics",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "style",
+          "name": "style",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "duration",
+          "name": "duration",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "localized_name": "song_url",
+          "name": "song_url",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "cover_image",
+          "name": "cover_image",
+          "type": "IMAGE",
+          "links": null
+        },
+        {
+          "localized_name": "raw_json",
+          "name": "raw_json",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SunoSongInfo"
+      },
+      "widgets_values": [
+        1
+      ]
+    },
+    {
+      "id": 3,
+      "type": "SunoLoadAudio",
+      "pos": [
+        440,
+        260
+      ],
+      "size": [
+        340,
+        220
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "clip_id",
+          "name": "clip_id",
+          "type": "STRING",
+          "link": 2
+        },
+        {
+          "localized_name": "format",
+          "name": "format",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "format"
+          }
+        },
+        {
+          "localized_name": "allow_download_credit",
+          "name": "allow_download_credit",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "allow_download_credit"
+          }
+        },
+        {
+          "localized_name": "song",
+          "name": "song",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "song"
+          }
+        },
+        {
+          "localized_name": "save_file",
+          "name": "save_file",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "save_file"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "links": null
+        },
+        {
+          "localized_name": "title",
+          "name": "title",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SunoLoadAudio"
+      },
+      "widgets_values": [
+        "mp3",
+        false,
+        1,
+        true
+      ]
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "STRING"
+    ],
+    [
+      2,
+      1,
+      0,
+      3,
+      0,
+      "STRING"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 1,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    "linearMode": true,
+    "linearData": {
+      "inputs": [
+        [
+          1,
+          "source",
+          {
+            "description": "my songs = newest first, or search by title/style."
+          }
+        ],
+        [
+          1,
+          "query",
+          {
+            "description": "Only for search."
+          }
+        ],
+        [
+          1,
+          "limit",
+          {
+            "description": "How many songs to list."
+          }
+        ],
+        [
+          1,
+          "pick",
+          {
+            "description": "Which song in the list to play (1 = first)."
+          }
+        ],
+        [
+          1,
+          "refresh",
+          {
+            "description": "Change to read the library again."
+          }
+        ]
+      ],
+      "outputs": [
+        1,
+        2,
+        3
+      ]
+    }
+  },
+  "version": 0.4
+}

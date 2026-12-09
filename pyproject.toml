@@ -1,7 +1,7 @@
 [project]
 # Registry rule: the name must not contain "ComfyUI", and it can never be changed after the first publish.
 name = "songforge-nodes"
-version = "0.4.1"
+version = "0.5.0"
 description = "SongForge: AI music nodes for ComfyUI. Suno music generation through Suno's official MCP server (OAuth sign-in with your own Suno account), plus a MozartAI backend (Hans 2 REST API)."
 license = { file = "LICENSE" }
 readme = "README.md"

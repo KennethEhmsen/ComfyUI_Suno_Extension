@@ -64,6 +64,18 @@ Every node, with all its inputs and outputs: [Suno node reference](docs/nodes/su
 
 ![Genre Recipe and Prompt Check feeding Suno Generate (Custom)](https://raw.githubusercontent.com/KennethEhmsen/songforge-nodes/main/docs/images/suno-02-custom-recipe.png)
 
+## Apps
+
+15 ready apps for ComfyUI's **App Mode**: a simple form with a **Run** button and players for the results, no node graph to wire. Open one from the template browser (**songforge-nodes**, the `*-app-*` entries) and it starts as an app. Suno: sign in, quick song, custom song, genre recipe, library, extend, cover and stems. Mozart: API key, song, library, cover, stems, instrument loop and plan-credit song. Every paid app starts with `dry_run` on, so the first Run only shows the price. See [Apps](docs/apps.md).
+
+![The Custom Song app](https://raw.githubusercontent.com/KennethEhmsen/songforge-nodes/main/example_workflows/suno-app-03-custom-song.jpg)
+
+## SongForge app (outside ComfyUI)
+
+A local web app for Suno and Mozart in [`app/`](app): create, library, studio (extend, cover, stems) and a player, with the same credit safety. On Windows, double-click `app/start.bat`. See [the app's README](app/README.md).
+
+![The SongForge app](https://raw.githubusercontent.com/KennethEhmsen/songforge-nodes/main/docs/images/app-create.jpg)
+
 ## Example workflows
 
 17 small workflows in [`example_workflows`](example_workflows), also listed in ComfyUI's template browser under **songforge-nodes**: simple and custom songs, extend, stems, your library, upload and cover, analysis, sounds and speech, MIDI, instrument loops and Mozart MCP. Many start with `dry_run` on, so opening them spends nothing. See [Example workflows](docs/examples.md) for what each one does and costs.
@@ -87,6 +99,7 @@ Read [Credits and cost safety](docs/credits-and-safety.md) for prices and which 
 - [Suno sign-in](docs/suno-sign-in.md)
 - [Mozart setup](docs/mozart-setup.md): API key and MCP sign-in
 - [Credits and cost safety](docs/credits-and-safety.md)
+- [Apps (App Mode)](docs/apps.md)
 - [Example workflows](docs/examples.md)
 - [Writing prompts with the helper nodes](docs/prompt-helpers.md)
 - [Node reference: Suno](docs/nodes/suno.md) · [Mozart](docs/nodes/mozart.md)
@@ -113,6 +126,8 @@ The node reference and the example workflows are generated from the node code. A
 ```bash
 python tools/make_node_docs.py
 python tools/make_examples.py
+python tools/make_apps.py
+python tools/make_app_thumbnails.py
 ```
 
 A test fails when `docs/nodes/` is out of date. Publishing to the Comfy Registry is described in [PUBLISHING.md](PUBLISHING.md).

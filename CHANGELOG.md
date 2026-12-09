@@ -2,6 +2,12 @@
 
 All notable changes to SongForge. Versions follow `version` in `pyproject.toml`.
 
+## 0.5.0
+
+- SongForge app (`app/`): a local web app for Suno and Mozart outside ComfyUI. FastAPI backend reusing the pack's clients and nodes, Vite + React page with Create, Library, Studio (extend, cover, stems), Accounts and a player. Every paid action shows its price first; a per-action credit limit and fixed take numbers keep retries free. Start with `app/start.bat`. Stems in Studio show a waveform (click to play from that point) and whether each stem is already saved in your SongForge folder, with a save button. New Suno songs play after a one-time unlock that uses one download credit; the app asks first.
+- 15 App Mode apps (`example_workflows/*-app-*.json`): Suno sign-in, quick song, custom song, genre recipe, library, extend, cover and stems; Mozart API key, song, library, cover, stems, instrument loop and plan-credit song. They open as a form with a Run button. Paid apps start with `dry_run` on. Built by `tools/make_apps.py`, pictures by `tools/make_app_thumbnails.py`.
+- Lyrics guard: some other node packs overwrite every `lyrics` widget with their own placeholder (`custom`) when a workflow loads; SongForge nodes now put your lyrics back.
+
 ## 0.4.1
 
 - Pack icon and banner for the Comfy Registry and the README.

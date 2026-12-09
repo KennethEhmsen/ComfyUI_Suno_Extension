@@ -1,0 +1,167 @@
+{
+  "id": "f0413287-f6a3-52f8-933c-0cc1876389f8",
+  "revision": 0,
+  "last_node_id": 2,
+  "last_link_id": 1,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "MozartApiKey",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        340,
+        160
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "action",
+          "name": "action",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "action"
+          }
+        },
+        {
+          "localized_name": "api_key",
+          "name": "api_key",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "api_key"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "has_key",
+          "name": "has_key",
+          "type": "BOOLEAN",
+          "links": [
+            1
+          ]
+        },
+        {
+          "localized_name": "status",
+          "name": "status",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MozartApiKey"
+      },
+      "widgets_values": [
+        "save pasted key",
+        ""
+      ]
+    },
+    {
+      "id": 2,
+      "type": "MozartAccount",
+      "pos": [
+        400,
+        0
+      ],
+      "size": [
+        340,
+        200
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "refresh",
+          "name": "refresh",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "refresh"
+          }
+        },
+        {
+          "localized_name": "has_key",
+          "name": "has_key",
+          "type": "BOOLEAN",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "summary",
+          "name": "summary",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "raw_json",
+          "name": "raw_json",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MozartAccount"
+      },
+      "widgets_values": [
+        0
+      ]
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      1,
+      "BOOLEAN"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 1,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    "linearMode": true,
+    "linearData": {
+      "inputs": [
+        [
+          1,
+          "api_key",
+          {
+            "description": "Paste your key from mozartai.com once and Run. It is saved, and this box is cleared."
+          }
+        ],
+        [
+          1,
+          "action"
+        ],
+        [
+          2,
+          "refresh",
+          {
+            "description": "Change to read your credits again."
+          }
+        ]
+      ],
+      "outputs": [
+        1,
+        2
+      ]
+    }
+  },
+  "version": 0.4
+}

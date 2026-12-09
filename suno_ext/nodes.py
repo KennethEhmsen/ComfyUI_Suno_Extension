@@ -162,7 +162,7 @@ def summarize_account(out: dict[str, Any]) -> str:
     if "error" in usage:
         lines.append(f"Usage: {usage['error']}")
     else:
-        credits = _find(usage, "credits_left", "credits", "total_credits_left", "remaining_credits")
+        credits = _find(usage, "credits_remaining", "credits_left", "credits", "total_credits_left", "remaining_credits")
         plan = _find(usage, "plan", "plan_name", "subscription", "tier")
         models = _find(usage, "allowed_models", "models", "available_models", "model_labels")
         if isinstance(plan, dict):

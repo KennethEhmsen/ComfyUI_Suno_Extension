@@ -57,3 +57,32 @@ def test_example_matches_nodes(path):
         spec = {**M[nodes[dst]["type"]].INPUT_TYPES().get("required", {}),
                 **M[nodes[dst]["type"]].INPUT_TYPES().get("optional", {})}
         assert typ == out_t == spec[in_name][0], f"{path.name} link {lid}"
+
+
+APPS = [p for p in EXAMPLES if "-app-" in p.name]
+
+
+def test_apps_found():
+    assert len(APPS) >= 15
+
+
+@pytest.mark.parametrize("path", APPS, ids=lambda p: p.name)
+def test_app_mode_settings(path):
+    """App Mode reads extra.linearMode and extra.linearData ([node_id, widget, {description}] + output node ids)."""
+    wf = json.loads(path.read_text(encoding="utf-8"))
+    nodes = {n["id"]: n for n in wf["nodes"]}
+    extra = wf["extra"]
+    assert extra["linearMode"] is True
+    inputs, outputs = extra["linearData"]["inputs"], extra["linearData"]["outputs"]
+    assert inputs and outputs
+    for nid, widget, *rest in inputs:
+        assert widget in [name for name, _t, _o in widget_specs(M[nodes[nid]["type"]])], f"{path.name}: {widget}"
+        assert not rest or set(rest[0]) <= {"description", "height"}
+    assert len({(i[0], i[1]) for i in inputs}) == len(inputs), "a widget is listed twice"
+    for nid in outputs:
+        assert getattr(M[nodes[nid]["type"]], "OUTPUT_NODE", False), f"{path.name}: node {nid} shows nothing"
+    # Paid apps start as a dry run, so the first Run only shows the price.
+    for n in wf["nodes"]:
+        specs = [s[0] for s in widget_specs(M[n["type"]])]
+        if "dry_run" in specs and "run_number" in specs:
+            assert n["widgets_values"][specs.index("dry_run")] is True, f"{path.name}: {n['type']}"

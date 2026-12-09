@@ -1,0 +1,517 @@
+{
+  "id": "cd78bab7-b94c-57e8-9f29-6e5d699f263a",
+  "revision": 0,
+  "last_node_id": 4,
+  "last_link_id": 3,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "MozartMCPSignIn",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        340,
+        200
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "action",
+          "name": "action",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "action"
+          }
+        },
+        {
+          "localized_name": "open_browser",
+          "name": "open_browser",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "open_browser"
+          }
+        },
+        {
+          "localized_name": "timeout_seconds",
+          "name": "timeout_seconds",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "timeout_seconds"
+          }
+        },
+        {
+          "localized_name": "pasted_callback_url",
+          "name": "pasted_callback_url",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "pasted_callback_url"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "status",
+          "name": "status",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "signed_in",
+          "name": "signed_in",
+          "type": "BOOLEAN",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MozartMCPSignIn"
+      },
+      "widgets_values": [
+        "sign in",
+        true,
+        180,
+        ""
+      ]
+    },
+    {
+      "id": 2,
+      "type": "MozartMCPGenerate",
+      "pos": [
+        0,
+        260
+      ],
+      "size": [
+        400,
+        520
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "prompt",
+          "name": "prompt",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "prompt"
+          }
+        },
+        {
+          "localized_name": "instrumental",
+          "name": "instrumental",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "instrumental"
+          }
+        },
+        {
+          "localized_name": "run_number",
+          "name": "run_number",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "run_number"
+          }
+        },
+        {
+          "localized_name": "lyrics",
+          "name": "lyrics",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "lyrics"
+          }
+        },
+        {
+          "localized_name": "title",
+          "name": "title",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "title"
+          }
+        },
+        {
+          "localized_name": "vocal_gender",
+          "name": "vocal_gender",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "vocal_gender"
+          }
+        },
+        {
+          "localized_name": "prompt_strength",
+          "name": "prompt_strength",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "prompt_strength"
+          }
+        },
+        {
+          "localized_name": "lyrics_strength",
+          "name": "lyrics_strength",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "lyrics_strength"
+          }
+        },
+        {
+          "localized_name": "creative_variation",
+          "name": "creative_variation",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "creative_variation"
+          }
+        },
+        {
+          "localized_name": "dry_run",
+          "name": "dry_run",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "dry_run"
+          }
+        },
+        {
+          "localized_name": "max_wait_seconds",
+          "name": "max_wait_seconds",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "max_wait_seconds"
+          }
+        },
+        {
+          "localized_name": "signed_in",
+          "name": "signed_in",
+          "type": "BOOLEAN",
+          "link": 1
+        },
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "model"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "song_ids",
+          "name": "song_ids",
+          "type": "STRING",
+          "links": [
+            2,
+            3
+          ]
+        },
+        {
+          "localized_name": "song_id_1",
+          "name": "song_id_1",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "song_id_2",
+          "name": "song_id_2",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "job_id",
+          "name": "job_id",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "raw_json",
+          "name": "raw_json",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MozartMCPGenerate"
+      },
+      "widgets_values": [
+        "Warm indie folk song about a long train ride, acoustic guitar, soft harmonies",
+        false,
+        1,
+        "fixed",
+        "",
+        "",
+        "auto",
+        -1.0,
+        -1.0,
+        -1.0,
+        true,
+        600,
+        "hans-2"
+      ]
+    },
+    {
+      "id": 3,
+      "type": "MozartMCPLoadAudio",
+      "pos": [
+        460,
+        0
+      ],
+      "size": [
+        340,
+        220
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "song_id",
+          "name": "song_id",
+          "type": "STRING",
+          "link": 2
+        },
+        {
+          "localized_name": "format",
+          "name": "format",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "format"
+          }
+        },
+        {
+          "localized_name": "song",
+          "name": "song",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "song"
+          }
+        },
+        {
+          "localized_name": "save_file",
+          "name": "save_file",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "save_file"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "links": null
+        },
+        {
+          "localized_name": "song_id",
+          "name": "song_id",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MozartMCPLoadAudio"
+      },
+      "widgets_values": [
+        "mp3",
+        1,
+        true
+      ]
+    },
+    {
+      "id": 4,
+      "type": "MozartMCPLoadAudio",
+      "pos": [
+        460,
+        280
+      ],
+      "size": [
+        340,
+        220
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "song_id",
+          "name": "song_id",
+          "type": "STRING",
+          "link": 3
+        },
+        {
+          "localized_name": "format",
+          "name": "format",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "format"
+          }
+        },
+        {
+          "localized_name": "song",
+          "name": "song",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "song"
+          }
+        },
+        {
+          "localized_name": "save_file",
+          "name": "save_file",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "save_file"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "links": null
+        },
+        {
+          "localized_name": "song_id",
+          "name": "song_id",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MozartMCPLoadAudio"
+      },
+      "widgets_values": [
+        "mp3",
+        2,
+        true
+      ]
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      1,
+      2,
+      11,
+      "BOOLEAN"
+    ],
+    [
+      2,
+      2,
+      0,
+      3,
+      0,
+      "STRING"
+    ],
+    [
+      3,
+      2,
+      0,
+      4,
+      0,
+      "STRING"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 1,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    "linearMode": true,
+    "linearData": {
+      "inputs": [
+        [
+          2,
+          "prompt",
+          {
+            "description": "Describe the song: genre, mood, instruments."
+          }
+        ],
+        [
+          2,
+          "lyrics",
+          {
+            "description": "Optional."
+          }
+        ],
+        [
+          2,
+          "title"
+        ],
+        [
+          2,
+          "instrumental"
+        ],
+        [
+          2,
+          "vocal_gender"
+        ],
+        [
+          2,
+          "prompt_strength",
+          {
+            "description": "-1 = default. Higher follows the prompt more closely."
+          }
+        ],
+        [
+          2,
+          "creative_variation",
+          {
+            "description": "-1 = default. Higher = more surprising."
+          }
+        ],
+        [
+          2,
+          "run_number",
+          {
+            "description": "Same number = same songs again for free. Change it for new songs."
+          }
+        ],
+        [
+          2,
+          "dry_run",
+          {
+            "description": "On: only shows the price. Turn off to really create (uses your Mozart plan credits)."
+          }
+        ]
+      ],
+      "outputs": [
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  },
+  "version": 0.4
+}

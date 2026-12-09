@@ -1,0 +1,179 @@
+{
+  "id": "e5746d70-3a98-51f3-a6dd-11daeb376eef",
+  "revision": 0,
+  "last_node_id": 2,
+  "last_link_id": 0,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "SunoSignIn",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        340,
+        220
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "action",
+          "name": "action",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "action"
+          }
+        },
+        {
+          "localized_name": "open_browser",
+          "name": "open_browser",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "open_browser"
+          }
+        },
+        {
+          "localized_name": "timeout_seconds",
+          "name": "timeout_seconds",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "timeout_seconds"
+          }
+        },
+        {
+          "localized_name": "pasted_callback_url",
+          "name": "pasted_callback_url",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "pasted_callback_url"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "status",
+          "name": "status",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "signed_in",
+          "name": "signed_in",
+          "type": "BOOLEAN",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SunoSignIn"
+      },
+      "widgets_values": [
+        "sign in",
+        true,
+        180,
+        ""
+      ]
+    },
+    {
+      "id": 2,
+      "type": "SunoAccount",
+      "pos": [
+        400,
+        0
+      ],
+      "size": [
+        340,
+        200
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "refresh",
+          "name": "refresh",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "refresh"
+          }
+        },
+        {
+          "localized_name": "signed_in",
+          "name": "signed_in",
+          "type": "BOOLEAN",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "summary",
+          "name": "summary",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "raw_json",
+          "name": "raw_json",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SunoAccount"
+      },
+      "widgets_values": [
+        0
+      ]
+    }
+  ],
+  "links": [],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 1,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    "linearMode": true,
+    "linearData": {
+      "inputs": [
+        [
+          1,
+          "action",
+          {
+            "description": "sign in opens suno.com in your browser. Run once; after that it stays signed in."
+          }
+        ],
+        [
+          1,
+          "pasted_callback_url",
+          {
+            "description": "Only if the browser page didn't come back: paste its address here."
+          }
+        ],
+        [
+          2,
+          "refresh",
+          {
+            "description": "Change to read your credits again."
+          }
+        ]
+      ],
+      "outputs": [
+        1,
+        2
+      ]
+    }
+  },
+  "version": 0.4
+}
