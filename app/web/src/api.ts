@@ -41,6 +41,7 @@ export interface Account {
   name?: string | null;
   plan?: string | null;
   credits?: number | string | null;
+  download_credits?: number | null;
   summary: string;
   error?: string | null;
 }

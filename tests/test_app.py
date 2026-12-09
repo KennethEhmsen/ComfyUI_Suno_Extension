@@ -173,3 +173,17 @@ def test_audio_link_refuses_to_spend_a_download_credit(monkeypatch):
     with pytest.raises(suno_api.AppError, match="download credit"):
         suno_api._audio_url("p")
     assert all(not c[1].get("confirm") for c in fake.calls)
+
+
+def test_account_reads_live_usage_shape(client, monkeypatch):
+    class Live(FakeSuno):
+        def call_tool(self, name, args=None, **_):
+            if name == "account-usage":  # as Suno answered on 2026-12-09
+                return {"allowed_models": ["v6"], "metered_features": {},
+                        "suno_account": {"credits_remaining": 12631, "download_credits_remaining": 18,
+                                         "plan": {"name": "Premier Plan", "period": "month"}}}
+            return {"display_name": "Ehm"}
+
+    monkeypatch.setattr(suno_api, "shared_client", lambda: Live())
+    acc = client.get("/api/suno/account").json()
+    assert (acc["credits"], acc["plan"], acc["download_credits"], acc["name"]) == (12631, "Premier Plan", 18, "Ehm")

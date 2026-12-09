@@ -98,10 +98,15 @@ def account() -> dict[str, Any]:
         except MCPError as exc:
             out[tool] = {"error": str(exc)}
     me, usage = out["account-me"], out["account-usage"]
+    plan = _find(usage, "plan", "plan_name", "tier", "subscription")
+    if isinstance(plan, dict):
+        plan = _find(plan, "name", "id", "tier")
+    acct = usage.get("suno_account") if isinstance(usage, dict) else None
     return {
         "name": _find(me, "display_name", "handle", "username", "name"),
-        "plan": _find(usage, "plan", "plan_name", "tier", "subscription"),
-        "credits": _find(usage, "credits_left", "credits", "total_credits_left", "remaining_credits"),
+        "plan": plan if isinstance(plan, (str, int, float)) else None,
+        "download_credits": (acct or {}).get("download_credits_remaining"),
+        "credits": _find(usage, "credits_remaining", "credits_left", "credits", "total_credits_left", "remaining_credits"),
         "summary": summarize_account(out),
         "error": me.get("error") if isinstance(me, dict) else None,
     }

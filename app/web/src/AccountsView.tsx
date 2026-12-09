@@ -20,6 +20,7 @@ function AccountBox({ service, enabled }: { service: "suno" | "mozart"; enabled:
     <div className="stats">
       <div><span>Credits</span><strong className="grad">{acc.credits ?? "?"}</strong></div>
       {acc.plan && <div><span>Plan</span><strong>{String(acc.plan)}</strong></div>}
+      {acc.download_credits != null && <div><span>Downloads left</span><strong>{acc.download_credits}</strong></div>}
       {acc.name && <div><span>Account</span><strong>{String(acc.name)}</strong></div>}
     </div>
   );

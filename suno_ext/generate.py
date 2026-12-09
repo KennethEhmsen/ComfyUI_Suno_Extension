@@ -204,7 +204,7 @@ def credit_balance(client=None) -> Any:
     except MCPError:
         return None
     remember_models(usage)
-    return _find(usage, "credits_left", "credits", "total_credits_left", "remaining_credits")
+    return _find(usage, "credits_remaining", "credits_left", "credits", "total_credits_left", "remaining_credits")
 
 
 def dry_run_text(price_key: str, label: str, client=None) -> str:
